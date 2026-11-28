@@ -9,6 +9,13 @@ const K_CATCHES = 'otliv.catches.v1';
 const K_BEACH = 'otliv.beach.v1';
 const K_CUSTOM_BEACHES = 'otliv.customBeaches.v1';
 const K_API_KEY = 'otliv_anthropic_api_key';
+const SECURE_OPTS: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+
+export function isPlausibleApiKey(key: string): boolean {
+  return /^sk-ant-[A-Za-z0-9_-]{20,300}$/.test(key);
+}
+
+export const MAX_NICKNAME_LENGTH = 24;
 
 interface AppState {
   ready: boolean;
@@ -66,7 +73,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       ]);
       let key: string | null = null;
       try {
-        key = await SecureStore.getItemAsync(K_API_KEY);
+        key = await SecureStore.getItemAsync(K_API_KEY, SECURE_OPTS);
       } catch {
         key = null;
       }
@@ -91,7 +98,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       customBeaches,
       apiKey,
       addCatch: (c) => saveCatches([c, ...catches]),
-      updateCatch: (id, patch) => saveCatches(catches.map((x) => (x.id === id ? { ...x, ...patch } : x))),
+      updateCatch: (id, patch) => {
+        const safe = { ...patch };
+        if (typeof safe.nickname === 'string') safe.nickname = safe.nickname.trim().slice(0, MAX_NICKNAME_LENGTH) || null;
+        return saveCatches(catches.map((x) => (x.id === id ? { ...x, ...safe } : x)));
+      },
       removeCatch: async (id) => {
         const victim = catches.find((x) => x.id === id);
         if (victim?.photoUri) {
@@ -115,8 +126,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       },
       setApiKey: async (key) => {
         const trimmed = key?.trim() || null;
-        if (trimmed) await SecureStore.setItemAsync(K_API_KEY, trimmed);
-        else await SecureStore.deleteItemAsync(K_API_KEY);
+        if (trimmed && !isPlausibleApiKey(trimmed)) throw new Error('Это не похоже на ключ Anthropic: он начинается с «sk-ant-».');
+        if (!(await SecureStore.isAvailableAsync())) throw new Error('На этом устройстве нет защищённого хранилища — ключ не сохранён.');
+        // Ключ живёт только в Keychain/Keystore этого устройства и не попадает в бэкапы и на другие устройства.
+        if (trimmed) await SecureStore.setItemAsync(K_API_KEY, trimmed, SECURE_OPTS);
+        else await SecureStore.deleteItemAsync(K_API_KEY, SECURE_OPTS);
         setApiKeyState(trimmed);
       },
     }),

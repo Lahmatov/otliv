@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert, Linking, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+import { ParentalGate } from '../../components/ParentalGate';
 import { Body, Card, CartoonButton, Title } from '../../components/ui';
 import { useApp } from '../../lib/store';
 import { border, colors, fonts, radius } from '../../theme';
@@ -18,6 +19,7 @@ export default function SettingsScreen() {
           С ключом приложение узнаёт морских жителей по фото и отвечает на вопросы о них. Ключ хранится только на этом телефоне в защищённом хранилище и отправляется
           напрямую в Anthropic.
         </Body>
+        <ParentalGate>
         {masked ? (
           <>
             <Text style={styles.current}>✅ Подключён: {masked}</Text>
@@ -44,6 +46,9 @@ export default function SettingsScreen() {
               autoCapitalize="none"
               autoCorrect={false}
               secureTextEntry
+              maxLength={300}
+              textContentType="password"
+              importantForAutofill="no"
               style={styles.input}
               accessibilityLabel="Ключ API"
             />
@@ -52,8 +57,12 @@ export default function SettingsScreen() {
               emoji="💾"
               disabled={!draft.trim()}
               onPress={async () => {
-                await setApiKey(draft);
-                setDraft('');
+                try {
+                  await setApiKey(draft);
+                  setDraft('');
+                } catch (e) {
+                  Alert.alert('Ключ не сохранён', e instanceof Error ? e.message : String(e));
+                }
               }}
               style={{ marginTop: 10 }}
             />
@@ -66,6 +75,7 @@ export default function SettingsScreen() {
             />
           </>
         )}
+        </ParentalGate>
         <Body style={{ fontSize: 13, color: colors.muted, marginTop: 10 }}>
           👨‍👩‍👧 Для взрослых: запросы оплачиваются с вашего аккаунта Anthropic. Установите лимит расходов в консоли.
         </Body>

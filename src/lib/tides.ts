@@ -145,7 +145,9 @@ interface ForecastResponse {
 }
 
 export async function fetchTideForecast(lat: number, lon: number, days = 7): Promise<TideForecast> {
-  const q = `latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&timezone=auto&forecast_days=${days}`;
+  // ~1 км точности хватает для прогноза; точное место ребёнка наружу не уходит.
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error('Неверные координаты пляжа');
+  const q = `latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}&timezone=auto&forecast_days=${Math.max(1, Math.min(16, Math.round(days)))}`;
   const [marineRes, sunRes] = await Promise.all([
     fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=sea_level_height_msl&cell_selection=sea`),
     fetch(`https://api.open-meteo.com/v1/forecast?${q}&daily=sunrise,sunset`),

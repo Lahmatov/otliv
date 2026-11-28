@@ -2,11 +2,13 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Image, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Body, Card, CartoonButton, Pill, StatBar, Title } from '../../components/ui';
-import { askAboutCreature, type ChatTurn } from '../../lib/claude';
+import { askAboutCreature, MAX_QUESTION_LENGTH, type ChatTurn } from '../../lib/claude';
 import { groupInfo, levelFor } from '../../lib/creatures';
-import { useApp } from '../../lib/store';
+import { MAX_NICKNAME_LENGTH, useApp } from '../../lib/store';
 import { border, colors, fonts, radius, rarityInfo } from '../../theme';
 
+// Защита от случайных больших трат с ключа: не больше 15 вопросов за одно открытие карточки.
+const MAX_QUESTIONS_PER_VISIT = 15;
 const QUICK_QUESTIONS = ['Чем ты питаешься?', 'Кто твои враги?', 'Сколько ты живёшь?', 'Как ты дышишь?'];
 
 export default function CreatureScreen() {
@@ -33,7 +35,8 @@ export default function CreatureScreen() {
   const level = levelFor(same.length);
 
   const ask = async (q: string) => {
-    if (!apiKey || !q.trim()) return;
+    if (!apiKey || !q.trim() || asking) return;
+    if (chat.filter((t) => t.role === 'user').length >= MAX_QUESTIONS_PER_VISIT) return;
     setAsking(true);
     setQuestion('');
     const history = chat;
@@ -103,6 +106,7 @@ export default function CreatureScreen() {
           <TextInput
             value={nick}
             onChangeText={setNick}
+            maxLength={MAX_NICKNAME_LENGTH}
             placeholder={`Например, ${sp.group === 'crab' ? 'Щипун' : 'Пузырик'}`}
             placeholderTextColor={colors.muted}
             style={[styles.input, { flex: 1 }]}
@@ -145,6 +149,9 @@ export default function CreatureScreen() {
               </View>
             ))}
             {asking ? <Body style={{ color: colors.muted }}>{g.emoji} думает…</Body> : null}
+            {chat.filter((t) => t.role === 'user').length >= MAX_QUESTIONS_PER_VISIT ? (
+              <Body style={{ color: colors.muted }}>Я устал болтать 😴 Загляни ко мне попозже!</Body>
+            ) : null}
             <View style={styles.quick}>
               {QUICK_QUESTIONS.map((q) => (
                 <CartoonButton key={q} label={q} small color={colors.white} disabled={asking} onPress={() => ask(q)} />
@@ -154,6 +161,7 @@ export default function CreatureScreen() {
               <TextInput
                 value={question}
                 onChangeText={setQuestion}
+                maxLength={MAX_QUESTION_LENGTH}
                 placeholder="Свой вопрос…"
                 placeholderTextColor={colors.muted}
                 style={[styles.input, { flex: 1 }]}
