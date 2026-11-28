@@ -104,7 +104,7 @@ export default function CreatureScreen() {
           {sp.latin}
         </Txt>
         <View style={{ flexDirection: 'row', gap: spacing.s, flexWrap: 'wrap' }}>
-          {sp.danger ? <Chip label={`${dangerEmoji[sp.danger]} ${t(`danger.${sp.danger}`)}`} color={sp.danger === 'none' ? alpha(c.green, 0.2) : alpha(c.red, sp.danger === 'venomous' ? 0.3 : 0.16)} /> : null}
+          {sp.danger && !(sp.danger === 'none' && (speciesHabitat(sp) === 'zoo' || sp.stats.hp >= 70)) ? <Chip label={`${dangerEmoji[sp.danger]} ${t(`danger.${sp.danger}`)}`} color={sp.danger === 'none' ? alpha(c.green, 0.2) : alpha(c.red, sp.danger === 'venomous' ? 0.3 : 0.16)} /> : null}
           {sp.protected ? <Chip label={`🛡️ ${t('creature.protected')}`} color={alpha(c.sun, 0.4)} /> : null}
           <Chip label={`${habitatInfo[speciesHabitat(sp)].emoji} ${t(`habitat.${speciesHabitat(sp)}`)}`} />
           {sp.iucn ? <Chip label={`🌐 ${t(`iucn.${sp.iucn}`)}`} color={sp.iucn === 'LC' ? undefined : alpha(c.orange, ['EN', 'CR', 'EW'].includes(sp.iucn) ? 0.35 : 0.2)} /> : null}

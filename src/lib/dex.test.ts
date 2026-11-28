@@ -9,8 +9,12 @@ test('справочник: уникальные латинские имена �
   assert.deepEqual(dup, [], `повторы: ${dup.join(', ')}`);
 });
 
-test('справочник: объём', () => {
+test('справочник: объём и охват мест', () => {
   assert.ok(portugalDex.length >= 45, `литораль Португалии: ${portugalDex.length}`);
+  assert.ok(allDex.length >= 250, `всего видов: ${allDex.length}`);
+  for (const h of ['seashore', 'sea', 'freshwater', 'forest', 'meadow', 'city', 'mountain', 'zoo'] as const) {
+    assert.ok(allDex.some((e) => e.habitat === h || e.habitats?.includes(h)), `нет видов для места ${h}`);
+  }
 });
 
 test('справочник: все языки заполнены, характеристики в диапазоне', () => {
