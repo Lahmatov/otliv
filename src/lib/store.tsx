@@ -1,0 +1,137 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
+import { Directory, File, Paths } from 'expo-file-system';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { presetBeaches, type Beach } from './beaches';
+import type { Catch } from './creatures';
+
+const K_CATCHES = 'otliv.catches.v1';
+const K_BEACH = 'otliv.beach.v1';
+const K_CUSTOM_BEACHES = 'otliv.customBeaches.v1';
+const K_API_KEY = 'otliv_anthropic_api_key';
+
+interface AppState {
+  ready: boolean;
+  catches: Catch[];
+  beach: Beach;
+  customBeaches: Beach[];
+  apiKey: string | null;
+  addCatch: (c: Catch) => Promise<void>;
+  updateCatch: (id: string, patch: Partial<Catch>) => Promise<void>;
+  removeCatch: (id: string) => Promise<void>;
+  selectBeach: (b: Beach) => Promise<void>;
+  addCustomBeach: (b: Beach) => Promise<void>;
+  setApiKey: (key: string | null) => Promise<void>;
+}
+
+const Ctx = createContext<AppState | null>(null);
+
+async function readJson<T>(key: string, fallback: T): Promise<T> {
+  try {
+    const raw = await AsyncStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function photosDir(): Directory {
+  const dir = new Directory(Paths.document, 'catches');
+  if (!dir.exists) dir.create({ idempotent: true, intermediates: true });
+  return dir;
+}
+
+/** Копирует фото из временной папки камеры в постоянную папку приложения. */
+export function persistPhoto(tmpUri: string, id: string): string {
+  const src = new File(tmpUri);
+  const dest = new File(photosDir(), `${id}.jpg`);
+  if (dest.exists) dest.delete();
+  src.copy(dest);
+  return dest.uri;
+}
+
+export function AppStoreProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [catches, setCatches] = useState<Catch[]>([]);
+  const [beach, setBeach] = useState<Beach>(presetBeaches[0]);
+  const [customBeaches, setCustomBeaches] = useState<Beach[]>([]);
+  const [apiKey, setApiKeyState] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const [c, b, cb] = await Promise.all([
+        readJson<Catch[]>(K_CATCHES, []),
+        readJson<Beach | null>(K_BEACH, null),
+        readJson<Beach[]>(K_CUSTOM_BEACHES, []),
+      ]);
+      let key: string | null = null;
+      try {
+        key = await SecureStore.getItemAsync(K_API_KEY);
+      } catch {
+        key = null;
+      }
+      setCatches(c);
+      if (b) setBeach(b);
+      setCustomBeaches(cb);
+      setApiKeyState(key);
+      setReady(true);
+    })();
+  }, []);
+
+  const saveCatches = useCallback(async (next: Catch[]) => {
+    setCatches(next);
+    await AsyncStorage.setItem(K_CATCHES, JSON.stringify(next));
+  }, []);
+
+  const value = useMemo<AppState>(
+    () => ({
+      ready,
+      catches,
+      beach,
+      customBeaches,
+      apiKey,
+      addCatch: (c) => saveCatches([c, ...catches]),
+      updateCatch: (id, patch) => saveCatches(catches.map((x) => (x.id === id ? { ...x, ...patch } : x))),
+      removeCatch: async (id) => {
+        const victim = catches.find((x) => x.id === id);
+        if (victim?.photoUri) {
+          try {
+            const f = new File(victim.photoUri);
+            if (f.exists) f.delete();
+          } catch {
+            // фото уже нет — не страшно
+          }
+        }
+        await saveCatches(catches.filter((x) => x.id !== id));
+      },
+      selectBeach: async (b) => {
+        setBeach(b);
+        await AsyncStorage.setItem(K_BEACH, JSON.stringify(b));
+      },
+      addCustomBeach: async (b) => {
+        const next = [b, ...customBeaches.filter((x) => x.id !== b.id)];
+        setCustomBeaches(next);
+        await AsyncStorage.setItem(K_CUSTOM_BEACHES, JSON.stringify(next));
+      },
+      setApiKey: async (key) => {
+        const trimmed = key?.trim() || null;
+        if (trimmed) await SecureStore.setItemAsync(K_API_KEY, trimmed);
+        else await SecureStore.deleteItemAsync(K_API_KEY);
+        setApiKeyState(trimmed);
+      },
+    }),
+    [ready, catches, beach, customBeaches, apiKey, saveCatches],
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useApp(): AppState {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useApp вне AppStoreProvider');
+  return v;
+}
+
+export function newId(): string {
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+}
