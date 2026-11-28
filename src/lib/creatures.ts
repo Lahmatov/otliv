@@ -1,6 +1,7 @@
 import type { Lang } from '../i18n';
 import type { Rarity } from '../theme';
-import { portugalDex, type DexEntry, type DexGroup } from './dex/portugal';
+import { allDex } from './dex/index';
+import type { DexContinent, DexEntry, DexGroup, DexHabitat, DexIucn } from './dex/types';
 
 // Типы-«стихии» морских жителей — как у карточных игр. Название — в словаре (`group.<id>`).
 export type CreatureGroup = DexGroup;
@@ -20,10 +21,38 @@ export const groupInfo: Record<CreatureGroup, { emoji: string; color: string }> 
   anemone: { emoji: '🌺', color: '#EB5E7A' },
   octopus: { emoji: '🐙', color: '#B15CE0' },
   slug: { emoji: '🐌', color: '#E36FB0' },
+  mammal: { emoji: '🦊', color: '#C8875A' },
+  bird: { emoji: '🐦', color: '#3FA7D6' },
+  insect: { emoji: '🐝', color: '#E0B000' },
+  spider: { emoji: '🕷️', color: '#7A6F9B' },
+  reptile: { emoji: '🦎', color: '#4CAF50' },
+  amphibian: { emoji: '🐸', color: '#7CC24D' },
   other: { emoji: '❓', color: '#8E8E93' },
 };
 
 export const ALL_GROUPS = Object.keys(groupInfo) as CreatureGroup[];
+
+export type Habitat = DexHabitat;
+export const habitatInfo: Record<Habitat, { emoji: string }> = {
+  seashore: { emoji: '🏖️' },
+  sea: { emoji: '🌊' },
+  freshwater: { emoji: '🏞️' },
+  forest: { emoji: '🌲' },
+  meadow: { emoji: '🌼' },
+  city: { emoji: '🏙️' },
+  mountain: { emoji: '⛰️' },
+  zoo: { emoji: '🦁' },
+};
+export const ALL_HABITATS = Object.keys(habitatInfo) as Habitat[];
+
+/** Где ребёнок фотографирует (выбирается перед съёмкой) → какие места обитания там встречаются. */
+export type Place = 'beach' | 'nature' | 'city' | 'zoo';
+export const placeHabitats: Record<Place, Habitat[]> = {
+  beach: ['seashore', 'sea'],
+  nature: ['forest', 'meadow', 'freshwater', 'mountain'],
+  city: ['city', 'freshwater', 'meadow'],
+  zoo: ['zoo', 'sea'],
+};
 
 export interface CreatureStats {
   hp: number; // 0..100
@@ -56,6 +85,10 @@ export interface Species extends SpeciesText {
   danger?: Danger;
   protected?: boolean;
   emoji?: string;
+  habitatKind?: Habitat;
+  iucn?: DexIucn;
+  continent?: DexContinent;
+  inPortugal?: boolean;
 }
 
 /** Пойманная (сфотографированная) находка в коллекции. */
@@ -69,12 +102,14 @@ export interface Catch {
   lat: number | null;
   lon: number | null;
   nickname: string | null;
+  /** Где сделано фото. */
+  place?: Place;
   identifiedBy: 'claude' | 'manual';
   confidence: number | null; // 0..1
 }
 
-/** Справочник основного региона — литораль Португалии (src/lib/dex/portugal.ts). */
-export const dex: DexEntry[] = portugalDex;
+/** Весь справочник: литораль Португалии + животные Европы + зоопарк (src/lib/dex/). */
+export const dex: DexEntry[] = allDex;
 
 export const dexKey = (latin: string) => latin.trim().toLowerCase();
 
@@ -98,6 +133,10 @@ export function speciesFromDex(e: DexEntry, lang: Lang): Species {
     danger: e.danger,
     protected: e.protected,
     emoji: e.emoji,
+    habitatKind: e.habitat,
+    iucn: e.iucn,
+    continent: e.continent,
+    inPortugal: e.inPortugal,
     ...text,
   };
 }
@@ -134,9 +173,14 @@ export function levelFor(count: number): number {
 
 /** Необязательное задание дня: тип, которого ещё нет в коллекции (детерминированно по дате). */
 export function questGroup(date: Date, collected: Set<CreatureGroup>): CreatureGroup {
-  const candidates = [...new Set(dex.map((e) => e.group))].filter((g) => g !== 'other');
+  const candidates = [...new Set(dex.filter((e) => e.habitat !== 'zoo').map((e) => e.group))].filter((g) => g !== 'other');
   const open = candidates.filter((g) => !collected.has(g));
   const pool = open.length ? open : candidates;
   const day = Math.floor(date.getTime() / 86_400_000);
   return pool[day % pool.length];
+}
+
+/** Место встречи вида (из справочника или из ответа Claude). */
+export function speciesHabitat(sp: Species): Habitat {
+  return sp.habitatKind ?? (sp.zone ? 'seashore' : 'meadow');
 }

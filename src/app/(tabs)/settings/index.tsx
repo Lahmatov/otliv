@@ -104,6 +104,8 @@ export default function SettingsScreen() {
         <Row leading={<IconBadge name={{ ios: 'arrow.uturn.backward', android: 'undo' }} color={c.teal} />} title={t('settings.rule3')} />
         <Row leading={<IconBadge name={{ ios: 'camera.fill', android: 'photo_camera' }} color={c.purple} />} title={t('settings.rule4')} />
         <Row leading={<IconBadge name={{ ios: 'hand.raised.fill', android: 'back_hand' }} color={c.red} />} title={t('settings.rule5')} />
+        <Row leading={<IconBadge name={{ ios: 'leaf.fill', android: 'eco' }} color={c.green} />} title={t('settings.rule6')} />
+        <Row leading={<IconBadge name={{ ios: 'pawprint.fill', android: 'pets' }} color={c.orange} />} title={t('settings.rule7')} />
       </Section>
 
       <Section title={t('settings.about')}>

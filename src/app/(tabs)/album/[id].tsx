@@ -6,11 +6,11 @@ import { Mascot } from '../../../components/Mascot';
 import { Button, Card, Chip, Icon, Row, Screen, Section, StatBar, Txt } from '../../../components/ui';
 import { useI18n } from '../../../i18n/useI18n';
 import { askAboutCreature, ClaudeError, MAX_QUESTION_LENGTH, type ChatTurn } from '../../../lib/claude';
-import { findDex, groupInfo, levelFor, localizeSpecies } from '../../../lib/creatures';
+import { findDex, groupInfo, habitatInfo, levelFor, localizeSpecies, speciesHabitat } from '../../../lib/creatures';
 import { MAX_NICKNAME_LENGTH, useApp } from '../../../lib/store';
 import { alpha, radius, rarityColor, spacing, type, useTheme } from '../../../theme';
 
-const dangerEmoji = { none: '✅', pinch: '🦀', prickly: '🌵', sting: '⚡', venomous: '☠️' } as const;
+const dangerEmoji = { none: '✅', pinch: '🦀', prickly: '🌵', sting: '⚡', bite: '🦷', venomous: '☠️' } as const;
 
 // Защита от случайных больших трат с ключа: не больше 15 вопросов за одно открытие карточки.
 const MAX_QUESTIONS_PER_VISIT = 15;
@@ -106,6 +106,10 @@ export default function CreatureScreen() {
         <View style={{ flexDirection: 'row', gap: spacing.s, flexWrap: 'wrap' }}>
           {sp.danger ? <Chip label={`${dangerEmoji[sp.danger]} ${t(`danger.${sp.danger}`)}`} color={sp.danger === 'none' ? alpha(c.green, 0.2) : alpha(c.red, sp.danger === 'venomous' ? 0.3 : 0.16)} /> : null}
           {sp.protected ? <Chip label={`🛡️ ${t('creature.protected')}`} color={alpha(c.sun, 0.4)} /> : null}
+          <Chip label={`${habitatInfo[speciesHabitat(sp)].emoji} ${t(`habitat.${speciesHabitat(sp)}`)}`} />
+          {sp.iucn ? <Chip label={`🌐 ${t(`iucn.${sp.iucn}`)}`} color={sp.iucn === 'LC' ? undefined : alpha(c.orange, ['EN', 'CR', 'EW'].includes(sp.iucn) ? 0.35 : 0.2)} /> : null}
+          {sp.continent && sp.continent !== 'europe' ? <Chip label={`🧭 ${t('creature.origin')}: ${t(`continent.${sp.continent}`)}`} /> : null}
+          {sp.inPortugal && speciesHabitat(sp) !== 'seashore' ? <Chip label={`🇵🇹 ${t('creature.inPortugal')}`} /> : null}
         </View>
       </View>
 

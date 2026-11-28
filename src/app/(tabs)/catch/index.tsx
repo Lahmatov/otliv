@@ -11,9 +11,16 @@ import { Button, Card, Chip, EmptyState, Icon, Screen, Txt } from '../../../comp
 import { useI18n } from '../../../i18n/useI18n';
 import { beachText } from '../../../lib/beaches';
 import { ClaudeError, identifyCreature, type IdentifyOutput } from '../../../lib/claude';
-import { dex, groupInfo, speciesFromDex, type CreatureGroup, type Species } from '../../../lib/creatures';
+import { dex, groupInfo, placeHabitats, speciesFromDex, type CreatureGroup, type Place, type Species } from '../../../lib/creatures';
 import { newId, persistPhoto, useApp } from '../../../lib/store';
 import { alpha, radius, spacing, useTheme } from '../../../theme';
+
+const PLACES: { id: Place; emoji: string }[] = [
+  { id: 'beach', emoji: '🏖️' },
+  { id: 'nature', emoji: '🌳' },
+  { id: 'city', emoji: '🏙️' },
+  { id: 'zoo', emoji: '🦁' },
+];
 
 interface Shot {
   uri: string; // уменьшенная копия во временной папке
@@ -48,9 +55,17 @@ export default function CatchScreen() {
   const [error, setError] = useState<string | null>(null);
   const [manual, setManual] = useState(false);
   const [filter, setFilter] = useState<CreatureGroup | 'all'>('all');
+  const [place, setPlace] = useState<Place>('beach');
   const beachName = beachText(beach, lang, t('beaches.my')).name;
 
-  const guide = useMemo(() => dex.map((e) => speciesFromDex(e, lang)).sort((a, b) => a.rarity - b.rarity || a.name.localeCompare(b.name, lang)), [lang]);
+  const guide = useMemo(
+    () =>
+      dex
+        .filter((e) => placeHabitats[place].includes(e.habitat) || (e.habitats ?? []).some((h) => placeHabitats[place].includes(h)))
+        .map((e) => speciesFromDex(e, lang))
+        .sort((a, b) => a.rarity - b.rarity || a.name.localeCompare(b.name, lang)),
+    [lang, place],
+  );
   const guideGroups = useMemo(() => [...new Set(guide.map((s) => s.group))], [guide]);
 
   const reset = () => {
@@ -71,7 +86,7 @@ export default function CatchScreen() {
     setError(null);
     try {
       const loc = await quietLocation();
-      setResult(await identifyCreature({ apiKey, lang, base64Jpeg: s.base64, beachName, lat: loc?.lat ?? beach.lat, lon: loc?.lon ?? beach.lon }));
+      setResult(await identifyCreature({ apiKey, lang, place, base64Jpeg: s.base64, beachName, lat: loc?.lat ?? beach.lat, lon: loc?.lon ?? beach.lon }));
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -111,18 +126,26 @@ export default function CatchScreen() {
     const id = newId();
     const loc = await quietLocation();
     const photoUri = shot ? persistPhoto(shot.uri, id) : null;
-    await addCatch({ id, speciesKey: species.key, species, photoUri, caughtAt: new Date().toISOString(), beachName, lat: loc?.lat ?? null, lon: loc?.lon ?? null, nickname: null, identifiedBy: by, confidence });
+    await addCatch({ id, speciesKey: species.key, species, place, photoUri, caughtAt: new Date().toISOString(), beachName: place === 'beach' ? beachName : null, lat: loc?.lat ?? null, lon: loc?.lon ?? null, nickname: null, identifiedBy: by, confidence });
     reset();
     router.navigate({ pathname: '/album/[id]', params: { id, fresh: '1' } });
   };
 
   const isNew = (key: string) => !catches.some((x) => x.speciesKey === key);
-  const unsure = result ? result.confidence < 0.5 || !result.isSeaCreature : false;
+  const unsure = result ? result.confidence < 0.5 || !result.isAnimal : false;
 
   return (
     <Screen>
       {!shot ? (
         <Card style={{ paddingVertical: spacing.l }}>
+          <Txt variant="headline" style={{ textAlign: 'center' }}>
+            {t('place.title')}
+          </Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s, justifyContent: 'center', marginTop: spacing.s }}>
+            {PLACES.map((p) => (
+              <Chip key={p.id} label={`${p.emoji} ${t(`place.${p.id}`)}`} selected={place === p.id} onPress={() => setPlace(p.id)} />
+            ))}
+          </View>
           <EmptyState
             art={<Mascot mood="idle" size={150} accessibilityLabel={t('mascot.a11y')} />}
             title={t('catch.hero.title')}

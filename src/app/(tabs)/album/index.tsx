@@ -5,11 +5,12 @@ import { CollectibleCard } from '../../../components/CollectibleCard';
 import { Mascot } from '../../../components/Mascot';
 import { Button, Chip, EmptyState, Screen, Txt, softShadow } from '../../../components/ui';
 import { useI18n } from '../../../i18n/useI18n';
-import { dex, dexKey, groupInfo, levelFor, localizeSpecies, speciesFromDex, type Catch, type CreatureGroup } from '../../../lib/creatures';
+import { ALL_HABITATS, dex, dexKey, habitatInfo, levelFor, localizeSpecies, speciesFromDex, speciesHabitat, type Catch, type Habitat } from '../../../lib/creatures';
 import { useApp } from '../../../lib/store';
 import { radius, spacing, useTheme } from '../../../theme';
 
-type Filter = 'all' | CreatureGroup;
+type Filter = 'all' | Habitat;
+const LOCKED_PREVIEW = 18;
 
 export default function AlbumScreen() {
   const c = useTheme();
@@ -31,11 +32,12 @@ export default function AlbumScreen() {
 
   const found = new Set(species.map((s) => s.item.speciesKey));
   const collectedDex = dex.filter((e) => found.has(dexKey(e.latin))).length;
-  const locked = dex.filter((e) => !found.has(dexKey(e.latin))).map((e) => speciesFromDex(e, lang));
-  const match = (g: CreatureGroup) => filter === 'all' || filter === g;
-  const visible = species.filter((s) => match(s.item.species.group));
-  const visibleLocked = locked.filter((s) => match(s.group)).sort((a, b) => a.rarity - b.rarity);
-  const groups = [...new Set(dex.map((e) => e.group))];
+  const match = (h: Habitat, extra?: Habitat[]) => filter === 'all' || filter === h || !!extra?.includes(filter);
+  const visible = species.filter((s) => match(speciesHabitat(localizeSpecies(s.item.species, lang))));
+  const lockedAll = dex
+    .filter((e) => !found.has(dexKey(e.latin)) && match(e.habitat, e.habitats))
+    .sort((a, b) => Number(!!b.inPortugal) - Number(!!a.inPortugal) || a.rarity - b.rarity);
+  const visibleLocked = lockedAll.slice(0, LOCKED_PREVIEW).map((e) => speciesFromDex(e, lang));
   const colW = (Math.min(width, 700) - spacing.l * 2 - spacing.m) / 2;
   const lockW = (Math.min(width, 700) - spacing.l * 2 - spacing.m * 2) / 3;
   const progress = collectedDex / Math.max(1, dex.length);
@@ -56,9 +58,9 @@ export default function AlbumScreen() {
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.s }}>
-        <Chip label={t('album.all')} selected={filter === 'all'} onPress={() => setFilter('all')} />
-        {groups.map((g) => (
-          <Chip key={g} label={`${groupInfo[g].emoji} ${t(`group.${g}`)}`} selected={filter === g} onPress={() => setFilter(g)} />
+        <Chip label={`🌍 ${t('album.allPlaces')}`} selected={filter === 'all'} onPress={() => setFilter('all')} />
+        {ALL_HABITATS.map((h) => (
+          <Chip key={h} label={`${habitatInfo[h].emoji} ${t(`habitat.${h}`)}`} selected={filter === h} onPress={() => setFilter(h)} />
         ))}
       </ScrollView>
 
@@ -87,7 +89,7 @@ export default function AlbumScreen() {
 
       {visibleLocked.length ? (
         <View style={{ gap: spacing.m }}>
-          <Txt variant="title3">{t('album.toFind')}</Txt>
+          <Txt variant="title3">{filter === 'all' ? t('album.toFind') : t('album.toFind.habitat', { place: t(`habitat.${filter}`) })}</Txt>
           <View style={styles.grid}>
             {visibleLocked.map((sp) => (
               <View key={sp.key} style={{ width: lockW }}>
@@ -95,6 +97,11 @@ export default function AlbumScreen() {
               </View>
             ))}
           </View>
+          {lockedAll.length > LOCKED_PREVIEW ? (
+            <Txt variant="callout" color={c.secondaryLabel} style={{ textAlign: 'center' }}>
+              {t('album.more', { n: lockedAll.length - LOCKED_PREVIEW })}
+            </Txt>
+          ) : null}
         </View>
       ) : null}
     </Screen>
