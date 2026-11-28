@@ -42,6 +42,17 @@ export interface TideForecast {
 
 const HOUR = 3600_000;
 
+export type TideErrorCode = 'tides_http' | 'sun_http' | 'no_data' | 'bad_response' | 'bad_coords' | 'network';
+
+/** Ошибка с кодом — текст подбирается на языке интерфейса (ключ `error.<code>`). */
+export class TideError extends Error {
+  code: TideErrorCode;
+  constructor(code: TideErrorCode) {
+    super(code);
+    this.code = code;
+  }
+}
+
 /** Время Open-Meteo с timezone=auto приходит как локальная строка без смещения. */
 export function localIsoToEpoch(iso: string, utcOffsetSeconds: number): number {
   const withSeconds = iso.length === 16 ? `${iso}:00` : iso;
@@ -146,28 +157,34 @@ interface ForecastResponse {
 
 export async function fetchTideForecast(lat: number, lon: number, days = 7): Promise<TideForecast> {
   // ~1 км точности хватает для прогноза; точное место ребёнка наружу не уходит.
-  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error('Неверные координаты пляжа');
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new TideError('bad_coords');
   const q = `latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}&timezone=auto&forecast_days=${Math.max(1, Math.min(16, Math.round(days)))}`;
-  const [marineRes, sunRes] = await Promise.all([
-    fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=sea_level_height_msl&cell_selection=sea`),
-    fetch(`https://api.open-meteo.com/v1/forecast?${q}&daily=sunrise,sunset`),
-  ]);
-  if (!marineRes.ok) throw new Error(`Не удалось получить приливы (${marineRes.status})`);
-  if (!sunRes.ok) throw new Error(`Не удалось получить восход/закат (${sunRes.status})`);
+  let marineRes: Response;
+  let sunRes: Response;
+  try {
+    [marineRes, sunRes] = await Promise.all([
+      fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=sea_level_height_msl&cell_selection=sea`),
+      fetch(`https://api.open-meteo.com/v1/forecast?${q}&daily=sunrise,sunset`),
+    ]);
+  } catch {
+    throw new TideError('network');
+  }
+  if (!marineRes.ok) throw new TideError('tides_http');
+  if (!sunRes.ok) throw new TideError('sun_http');
   const marine = (await marineRes.json()) as MarineResponse;
   const sun = (await sunRes.json()) as ForecastResponse;
   return buildForecast(marine, sun);
 }
 
 export function buildForecast(marine: MarineResponse, sun: ForecastResponse): TideForecast {
-  if (!marine?.hourly?.time || !sun?.daily?.sunrise) throw new Error('Сервер прислал неожиданный ответ. Попробуй позже.');
+  if (!marine?.hourly?.time || !sun?.daily?.sunrise) throw new TideError('bad_response');
   const off = marine.utc_offset_seconds;
   const points: SeaLevelPoint[] = [];
   marine.hourly.time.forEach((iso, i) => {
     const h = marine.hourly.sea_level_height_msl[i];
     if (typeof h === 'number') points.push({ t: localIsoToEpoch(iso, off), h });
   });
-  if (points.length < 3) throw new Error('Для этой точки нет данных об уровне моря. Попробуй точку ближе к открытой воде.');
+  if (points.length < 3) throw new TideError('no_data');
   const daylight = sun.daily.sunrise.map((sr, i) => ({
     sunrise: localIsoToEpoch(sr, sun.utc_offset_seconds),
     sunset: localIsoToEpoch(sun.daily.sunset[i], sun.utc_offset_seconds),
@@ -186,27 +203,18 @@ export function buildForecast(marine: MarineResponse, sun: ForecastResponse): Ti
   };
 }
 
-// --- форматирование во времени пляжа (а не телефона) ---
+// --- время пляжа (а не телефона) ---
 
-function shifted(t: number, off: number) {
-  return new Date(t + off * 1000);
+/** Часы и минуты момента t во времени пляжа. */
+export function beachClock(t: number, off: number): { hours: number; minutes: number } {
+  const d = new Date(t + off * 1000);
+  return { hours: d.getUTCHours(), minutes: d.getUTCMinutes() };
 }
 
-export function fmtTime(t: number, off: number): string {
-  const d = shifted(t, off);
-  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
-}
-
-const WEEKDAYS = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-const MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-
-export function fmtDay(t: number, off: number): string {
-  const d = shifted(t, off);
-  return `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
-}
-
-export function dayKey(t: number, off: number): string {
-  return shifted(t, off).toISOString().slice(0, 10);
+/** День недели (0 = вс), число и месяц (0..11) момента t во времени пляжа. */
+export function beachDate(t: number, off: number): { weekday: number; day: number; month: number } {
+  const d = new Date(t + off * 1000);
+  return { weekday: d.getUTCDay(), day: d.getUTCDate(), month: d.getUTCMonth() };
 }
 
 /** Полночь (по времени пляжа), к которой относится момент t. */

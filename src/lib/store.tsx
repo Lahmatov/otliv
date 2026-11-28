@@ -2,13 +2,36 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { Directory, File, Paths } from 'expo-file-system';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Appearance } from 'react-native';
+import { isLang, type LangPref } from '../i18n';
 import { presetBeaches, type Beach } from './beaches';
-import type { Catch } from './creatures';
+import { migrateCatch, type Catch } from './creatures';
 
 const K_CATCHES = 'otliv.catches.v1';
 const K_BEACH = 'otliv.beach.v1';
 const K_CUSTOM_BEACHES = 'otliv.customBeaches.v1';
 const K_API_KEY = 'otliv_anthropic_api_key';
+const K_LANG = 'otliv.lang.v1';
+const K_THEME = 'otliv.theme.v1';
+
+export type ThemePref = 'system' | 'light' | 'dark';
+
+/** Коды ошибок сохранения ключа — текст берётся из словаря (settings.key.<code>). */
+export class KeyError extends Error {
+  code: 'invalid' | 'noSecure';
+  constructor(code: 'invalid' | 'noSecure') {
+    super(code);
+    this.code = code;
+  }
+}
+
+function applyTheme(pref: ThemePref) {
+  try {
+    Appearance.setColorScheme(pref === 'system' ? 'auto' : pref);
+  } catch {
+    // на старых платформах — просто следуем системе
+  }
+}
 const SECURE_OPTS: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 
 export function isPlausibleApiKey(key: string): boolean {
@@ -23,6 +46,10 @@ interface AppState {
   beach: Beach;
   customBeaches: Beach[];
   apiKey: string | null;
+  langPref: LangPref;
+  themePref: ThemePref;
+  setLangPref: (p: LangPref) => Promise<void>;
+  setThemePref: (p: ThemePref) => Promise<void>;
   addCatch: (c: Catch) => Promise<void>;
   updateCatch: (id: string, patch: Partial<Catch>) => Promise<void>;
   removeCatch: (id: string) => Promise<void>;
@@ -63,21 +90,30 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [beach, setBeach] = useState<Beach>(presetBeaches[0]);
   const [customBeaches, setCustomBeaches] = useState<Beach[]>([]);
   const [apiKey, setApiKeyState] = useState<string | null>(null);
+  const [langPref, setLangPrefState] = useState<LangPref>('system');
+  const [themePref, setThemePrefState] = useState<ThemePref>('system');
 
   useEffect(() => {
     (async () => {
-      const [c, b, cb] = await Promise.all([
+      const [c, b, cb, lp, tp] = await Promise.all([
         readJson<Catch[]>(K_CATCHES, []),
         readJson<Beach | null>(K_BEACH, null),
         readJson<Beach[]>(K_CUSTOM_BEACHES, []),
+        readJson<string>(K_LANG, 'system'),
+        readJson<string>(K_THEME, 'system'),
       ]);
+      const lang: LangPref = lp === 'system' || isLang(lp) ? (lp as LangPref) : 'system';
+      const theme: ThemePref = tp === 'light' || tp === 'dark' ? tp : 'system';
+      setLangPrefState(lang);
+      setThemePrefState(theme);
+      applyTheme(theme);
       let key: string | null = null;
       try {
         key = await SecureStore.getItemAsync(K_API_KEY, SECURE_OPTS);
       } catch {
         key = null;
       }
-      setCatches(c);
+      setCatches(c.map(migrateCatch));
       if (b) setBeach(b);
       setCustomBeaches(cb);
       setApiKeyState(key);
@@ -97,6 +133,17 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       beach,
       customBeaches,
       apiKey,
+      langPref,
+      themePref,
+      setLangPref: async (p) => {
+        setLangPrefState(p);
+        await AsyncStorage.setItem(K_LANG, JSON.stringify(p));
+      },
+      setThemePref: async (p) => {
+        setThemePrefState(p);
+        applyTheme(p);
+        await AsyncStorage.setItem(K_THEME, JSON.stringify(p));
+      },
       addCatch: (c) => saveCatches([c, ...catches]),
       updateCatch: (id, patch) => {
         const safe = { ...patch };
@@ -126,15 +173,15 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       },
       setApiKey: async (key) => {
         const trimmed = key?.trim() || null;
-        if (trimmed && !isPlausibleApiKey(trimmed)) throw new Error('Это не похоже на ключ Anthropic: он начинается с «sk-ant-».');
-        if (!(await SecureStore.isAvailableAsync())) throw new Error('На этом устройстве нет защищённого хранилища — ключ не сохранён.');
+        if (trimmed && !isPlausibleApiKey(trimmed)) throw new KeyError('invalid');
+        if (!(await SecureStore.isAvailableAsync())) throw new KeyError('noSecure');
         // Ключ живёт только в Keychain/Keystore этого устройства и не попадает в бэкапы и на другие устройства.
         if (trimmed) await SecureStore.setItemAsync(K_API_KEY, trimmed, SECURE_OPTS);
         else await SecureStore.deleteItemAsync(K_API_KEY, SECURE_OPTS);
         setApiKeyState(trimmed);
       },
     }),
-    [ready, catches, beach, customBeaches, apiKey, saveCatches],
+    [ready, catches, beach, customBeaches, apiKey, langPref, themePref, saveCatches],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

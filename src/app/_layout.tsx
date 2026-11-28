@@ -1,42 +1,57 @@
-import { Nunito_600SemiBold, Nunito_700Bold, Nunito_900Black, useFonts } from '@expo-google-fonts/nunito';
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { stackOptions } from '../components/stackOptions';
+import { useI18n } from '../i18n/useI18n';
 import { AppStoreProvider, useApp } from '../lib/store';
-import { colors, fonts } from '../theme';
+import { useTheme } from '../theme';
 
-function Gate() {
+function Root() {
   const { ready } = useApp();
+  const c = useTheme();
+  const { t } = useI18n();
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(c.bg).catch(() => {});
+  }, [c.bg]);
+
+  const navTheme = c.dark
+    ? { ...DarkTheme, colors: { ...DarkTheme.colors, primary: c.tint, background: c.bg, card: c.card, text: c.label, border: c.separator } }
+    : { ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: c.tint, background: c.bg, card: c.card, text: c.label, border: c.separator } };
+
   if (!ready) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.sky }}>
-        <ActivityIndicator size="large" color={colors.ink} />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg }}>
+        <ActivityIndicator />
       </View>
     );
   }
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: colors.sky },
-        headerTitleStyle: { fontFamily: fonts.bold, color: colors.ink },
-        headerTintColor: colors.ink,
-        contentStyle: { backgroundColor: colors.skyLight },
-      }}
-    >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="beaches" options={{ presentation: 'modal', title: 'Выбери пляж' }} />
-      <Stack.Screen name="creature/[id]" options={{ title: 'Карточка' }} />
-    </Stack>
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={c.dark ? 'light' : 'dark'} />
+      <Stack screenOptions={stackOptions(c)}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="beaches"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.6, 1],
+            sheetGrabberVisible: true,
+            headerLargeTitleEnabled: false,
+            title: t('beaches.title'),
+          }}
+        />
+      </Stack>
+    </ThemeProvider>
   );
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Nunito_600SemiBold, Nunito_700Bold, Nunito_900Black });
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.sky }} />;
   return (
     <AppStoreProvider>
-      <StatusBar style="dark" />
-      <Gate />
+      <Root />
     </AppStoreProvider>
   );
 }

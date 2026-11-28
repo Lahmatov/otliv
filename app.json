@@ -1,21 +1,22 @@
 {
   "expo": {
-    "name": "Отлив",
+    "name": "Otliv",
     "slug": "otliv",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.otliv.app",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#8EDCFF",
+        "backgroundColor": "#0A6FD6",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -29,26 +30,29 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-font",
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Камера нужна, чтобы фотографировать морских жителей для альбома.",
-          "photosPermission": "Доступ к фото нужен, чтобы добавить находку из галереи.",
+          "cameraPermission": "The camera is used to photograph sea creatures for your album.",
+          "photosPermission": "Photo access lets you add a find from your library.",
           "microphonePermission": false
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Геопозиция нужна, чтобы найти ближайший пляж и отметить, где сделана находка."
+          "locationWhenInUsePermission": "Your location is used to find the nearest beach and mark where you found a creature."
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "scheme": "otliv",
-    "backgroundColor": "#D6F3FF",
     "experiments": {
       "typedRoutes": true
+    },
+    "locales": {
+      "ru": "./locales/ru.json",
+      "en": "./locales/en.json"
     }
   }
 }

@@ -1,24 +1,33 @@
 import * as Location from 'expo-location';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Body, CartoonButton } from '../components/ui';
-import { distanceKm, presetBeaches, type Beach } from '../lib/beaches';
+import { Alert, Platform, TextInput, View } from 'react-native';
+import { Button, Row, Screen, Section, Txt } from '../components/ui';
+import { useI18n } from '../i18n/useI18n';
+import { beachText, distanceKm, presetBeaches, type Beach } from '../lib/beaches';
 import { newId, useApp } from '../lib/store';
-import { border, cartoonShadow, colors, fonts, radius } from '../theme';
+import { radius, spacing, type, useTheme } from '../theme';
 
 export default function BeachesScreen() {
+  const c = useTheme();
+  const { t, lang } = useI18n();
   const { beach, customBeaches, selectBeach, addCustomBeach } = useApp();
   const [query, setQuery] = useState('');
   const [here, setHere] = useState<{ lat: number; lon: number } | null>(null);
   const [locating, setLocating] = useState(false);
 
-  const list = useMemo(() => {
-    const all = [...customBeaches, ...presetBeaches];
+  const filter = (list: Beach[]) => {
     const q = query.trim().toLowerCase();
-    const filtered = q ? all.filter((b) => `${b.name} ${b.region}`.toLowerCase().includes(q)) : all;
-    return here ? [...filtered].sort((a, b) => distanceKm(here, a) - distanceKm(here, b)) : filtered;
-  }, [customBeaches, query, here]);
+    const out = q
+      ? list.filter((b) => {
+          const tx = beachText(b, lang, t('beaches.my'));
+          return `${b.name} ${b.region} ${b.en?.name ?? ''} ${b.en?.region ?? ''} ${tx.name}`.toLowerCase().includes(q);
+        })
+      : list;
+    return here ? [...out].sort((a, b) => distanceKm(here, a) - distanceKm(here, b)) : out;
+  };
+  const presets = useMemo(() => filter(presetBeaches), [query, here, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  const saved = useMemo(() => filter(customBeaches).slice(0, 5), [customBeaches, query, here, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = async (b: Beach) => {
     await selectBeach(b);
@@ -30,86 +39,66 @@ export default function BeachesScreen() {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert('Нужно разрешение', 'Разреши доступ к геопозиции, чтобы найти ближайший пляж.');
+        Alert.alert(t('beaches.perm.title'), t('beaches.perm.body'));
         return;
       }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       const p = { lat: pos.coords.latitude, lon: pos.coords.longitude };
       setHere(p);
-      const b: Beach = {
-        id: `here-${newId()}`,
-        name: 'Мой пляж',
-        region: `${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`,
-        lat: p.lat,
-        lon: p.lon,
-        emoji: '📍',
-        custom: true,
-      };
+      const b: Beach = { id: `here-${newId()}`, name: 'my', region: `${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}`, lat: p.lat, lon: p.lon, emoji: '📍', custom: true };
       await addCustomBeach(b);
       await pick(b);
-    } catch (e) {
-      Alert.alert('Не получилось', e instanceof Error ? e.message : String(e));
+    } catch {
+      Alert.alert(t('beaches.fail'));
     } finally {
       setLocating(false);
     }
   };
 
-  return (
-    <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
-      <CartoonButton label="Я сейчас на пляже" emoji="📍" color={colors.coral} loading={locating} onPress={useMyLocation} />
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        placeholder="Поиск: Белое море, Бали…"
-        placeholderTextColor={colors.muted}
-        style={styles.search}
-        accessibilityLabel="Поиск пляжа"
+  const renderRow = (b: Beach) => {
+    const tx = beachText(b, lang, t('beaches.my'));
+    return (
+      <Row
+        key={b.id}
+        leading={<Txt style={{ fontSize: 26, lineHeight: 32, width: 32, textAlign: 'center' }}>{b.emoji}</Txt>}
+        title={tx.name}
+        subtitle={tx.region}
+        value={here ? t('beaches.km', { n: Math.round(distanceKm(here, b)) }) : undefined}
+        checked={b.id === beach.id}
+        onPress={() => pick(b)}
       />
-      {list.map((b) => (
-        <Pressable
-          key={b.id}
-          onPress={() => pick(b)}
-          accessibilityRole="button"
-          accessibilityLabel={`${b.name}, ${b.region}`}
-          style={({ pressed }) => [styles.item, b.id === beach.id && { backgroundColor: colors.sun }, pressed && { transform: [{ translateY: 2 }] }]}
-        >
-          <Text style={{ fontSize: 34 }}>{b.emoji}</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.name}>{b.name}</Text>
-            <Body style={{ fontSize: 14, color: colors.muted }}>
-              {b.region}
-              {here ? ` · ${Math.round(distanceKm(here, b))} км` : ''}
-            </Body>
-          </View>
-        </Pressable>
-      ))}
-    </ScrollView>
+    );
+  };
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerSearchBarOptions: Platform.OS === 'web' ? undefined : { placeholder: t('beaches.search'), onChangeText: (e) => setQuery(e.nativeEvent.text), hideWhenScrolling: false },
+        }}
+      />
+      <Screen>
+        <Button title={t('beaches.here')} icon={{ ios: 'location.fill', android: 'near_me' }} loading={locating} onPress={useMyLocation} />
+        {Platform.OS === 'web' ? (
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('beaches.search')}
+            placeholderTextColor={c.secondaryLabel}
+            style={[type.body, { backgroundColor: c.fill, color: c.label, borderRadius: radius.m, paddingHorizontal: spacing.l, minHeight: 40 }]}
+          />
+        ) : null}
+        {saved.length ? (
+          <Section title={t('beaches.saved')} inset={spacing.l + 32 + spacing.m}>
+            {saved.map(renderRow)}
+          </Section>
+        ) : null}
+        <View>
+          <Section title={t('beaches.all')} inset={spacing.l + 32 + spacing.m}>
+            {presets.map(renderRow)}
+          </Section>
+        </View>
+      </Screen>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: { padding: 16, gap: 12, paddingBottom: 40 },
-  search: {
-    borderWidth: border,
-    borderColor: colors.ink,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    paddingHorizontal: 18,
-    minHeight: 52,
-    fontFamily: fonts.regular,
-    fontSize: 17,
-    color: colors.ink,
-  },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    borderRadius: radius.m,
-    borderWidth: border,
-    borderColor: colors.ink,
-    backgroundColor: colors.white,
-    ...cartoonShadow,
-  },
-  name: { fontFamily: fonts.bold, fontSize: 18, color: colors.ink },
-});

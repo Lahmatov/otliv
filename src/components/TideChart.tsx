@@ -1,8 +1,12 @@
 import { useMemo } from 'react';
-import { View } from 'react-native';
-import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Line, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
-import { fmtTime, type DaylightSpan, type SeaLevelPoint, type TideExtreme, type WalkWindow } from '../lib/tides';
-import { colors, fonts } from '../theme';
+import { Platform, View } from 'react-native';
+import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import { useI18n } from '../i18n/useI18n';
+import type { DaylightSpan, SeaLevelPoint, TideExtreme, WalkWindow } from '../lib/tides';
+import { useTheme } from '../theme';
+
+// На вебе у SVG-текста по умолчанию шрифт с засечками — задаём системный.
+const FONT = Platform.OS === 'web' ? 'system-ui, -apple-system, Roboto, sans-serif' : undefined;
 
 interface Props {
   points: SeaLevelPoint[];
@@ -17,9 +21,11 @@ interface Props {
   height?: number;
 }
 
-/** Волнистый график уровня воды за сутки: ночь затемнена, окна прогулки подсвечены. */
-export function TideChart({ points, extremes, windows, daylight, from, to, now, utcOffsetSeconds, width, height = 200 }: Props) {
-  const pad = { l: 8, r: 8, t: 26, b: 46 };
+/** График уровня воды за сутки: ночь приглушена, окна для прогулки подсвечены зелёным. */
+export function TideChart({ points, extremes, windows, daylight, from, to, now, utcOffsetSeconds, width, height = 190 }: Props) {
+  const c = useTheme();
+  const { t, clock } = useI18n();
+  const pad = { l: 4, r: 4, t: 24, b: 40 };
   const W = width - pad.l - pad.r;
   const H = height - pad.t - pad.b;
 
@@ -28,15 +34,13 @@ export function TideChart({ points, extremes, windows, daylight, from, to, now, 
     const hs = pts.map((p) => p.h);
     const min = Math.min(...hs, 0) - 0.1;
     const max = Math.max(...hs, 0) + 0.1;
-    const x = (t: number) => pad.l + ((t - from) / (to - from)) * W;
+    const x = (tt: number) => pad.l + ((tt - from) / (to - from)) * W;
     const y = (h: number) => pad.t + (1 - (h - min) / (max - min)) * H;
     // Сглаженная кривая (Catmull-Rom → Безье)
     let d = '';
     pts.forEach((p, i) => {
-      const px = x(p.t);
-      const py = y(p.h);
       if (i === 0) {
-        d = `M${px},${py}`;
+        d = `M${x(p.t)},${y(p.h)}`;
         return;
       }
       const p0 = pts[Math.max(0, i - 2)];
@@ -46,7 +50,7 @@ export function TideChart({ points, extremes, windows, daylight, from, to, now, 
       const c1y = y(p1.h) + (y(p.h) - y(p0.h)) / 6;
       const c2x = x(p.t) - (x(p3.t) - x(p1.t)) / 6;
       const c2y = y(p.h) - (y(p3.h) - y(p1.h)) / 6;
-      d += ` C${c1x},${c1y} ${c2x},${c2y} ${px},${py}`;
+      d += ` C${c1x},${c1y} ${c2x},${c2y} ${x(p.t)},${y(p.h)}`;
     });
     const last = pts[pts.length - 1];
     const first = pts[0];
@@ -54,70 +58,65 @@ export function TideChart({ points, extremes, windows, daylight, from, to, now, 
     return { path: d, area, x, y };
   }, [points, from, to, W, H, pad.l, pad.t]);
 
-  const clampX = (t: number) => Math.max(pad.l, Math.min(pad.l + W, x(t)));
+  const clampX = (tt: number) => Math.max(pad.l, Math.min(pad.l + W, x(tt)));
+  const labelX = (tt: number) => Math.max(pad.l + 30, Math.min(pad.l + W - 30, x(tt)));
 
   return (
-    <View accessible accessibilityLabel="График уровня воды за день">
+    <View accessible accessibilityLabel={t('tides.chart.a11y')}>
       <Svg width={width} height={height}>
         <Defs>
           <LinearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.sea} stopOpacity="0.95" />
-            <Stop offset="1" stopColor={colors.seaDeep} stopOpacity="0.95" />
+            <Stop offset="0" stopColor={c.water} stopOpacity="0.9" />
+            <Stop offset="1" stopColor={c.waterDeep} stopOpacity="0.9" />
           </LinearGradient>
           <ClipPath id="plot">
-            <Rect x={pad.l} y={pad.t - 4} width={W} height={H + 4} rx={14} />
+            <Rect x={pad.l} y={pad.t - 4} width={W} height={H + 4} rx={12} />
           </ClipPath>
         </Defs>
-        {/* ночь */}
-        <Rect x={pad.l} y={pad.t} width={W} height={H} fill="#3D5A80" opacity={0.25} rx={14} />
-        {daylight.map((d) =>
-          d.sunset < from || d.sunrise > to ? null : (
-            <Rect
-              key={d.sunrise}
-              x={clampX(d.sunrise)}
-              y={pad.t}
-              width={clampX(d.sunset) - clampX(d.sunrise)}
-              height={H}
-              fill={colors.sandLight}
-            />
-          ),
-        )}
-        {/* лучшие окна */}
-        {windows.map((w) =>
-          w.end < from || w.start > to ? null : (
-            <Rect key={w.start} x={clampX(w.start)} y={pad.t} width={clampX(w.end) - clampX(w.start)} height={H} fill={colors.sun} opacity={0.6} />
-          ),
-        )}
         <G clipPath="url(#plot)">
+          <Rect x={pad.l} y={pad.t - 4} width={W} height={H + 4} fill={c.night} />
+          {daylight.map((d) =>
+            d.sunset < from || d.sunrise > to ? null : (
+              <Rect key={d.sunrise} x={clampX(d.sunrise)} y={pad.t - 4} width={clampX(d.sunset) - clampX(d.sunrise)} height={H + 4} fill={c.day} />
+            ),
+          )}
+          {windows.map((w) =>
+            w.end < from || w.start > to ? null : (
+              <Rect key={w.start} x={clampX(w.start)} y={pad.t - 4} width={clampX(w.end) - clampX(w.start)} height={H + 4} fill={c.walk} />
+            ),
+          )}
           <Path d={area} fill="url(#water)" />
-          <Path d={path} stroke={colors.ink} strokeWidth={3} fill="none" />
+          <Path d={path} stroke={c.waterDeep} strokeWidth={2.5} fill="none" />
         </G>
         {extremes
           .filter((e) => e.t >= from && e.t <= to)
           .map((e) => (
-            <SvgText
-              key={e.t}
-              x={Math.max(pad.l + 34, Math.min(pad.l + W - 34, x(e.t)))}
-              y={e.kind === 'high' ? y(e.h) - 10 : pad.t + H + 18}
-              fontSize={13}
-              fontFamily={fonts.bold}
-              fill={colors.ink}
-              textAnchor="middle"
-            >
-              {`${e.kind === 'high' ? '▲' : '▼'} ${fmtTime(e.t, utcOffsetSeconds)}`}
-            </SvgText>
+            <G key={e.t}>
+              <Circle cx={x(e.t)} cy={y(e.h)} r={4} fill={c.card} stroke={c.waterDeep} strokeWidth={2} />
+              <SvgText
+                x={labelX(e.t)}
+                y={e.kind === 'high' ? y(e.h) - 10 : pad.t + H + 16}
+                fontSize={12}
+                fontFamily={FONT}
+                fontWeight="600"
+                fill={c.label}
+                textAnchor="middle"
+              >
+                {clock(e.t, utcOffsetSeconds)}
+              </SvgText>
+            </G>
           ))}
         {now >= from && now <= to && (
           <>
-            <Line x1={x(now)} x2={x(now)} y1={pad.t - 6} y2={pad.t + H} stroke={colors.coral} strokeWidth={3} strokeDasharray="6 5" />
-            <Circle cx={x(now)} cy={pad.t - 10} r={7} fill={colors.coral} stroke={colors.ink} strokeWidth={2} />
+            <Line x1={x(now)} x2={x(now)} y1={pad.t - 4} y2={pad.t + H} stroke={c.red} strokeWidth={2} />
+            <Circle cx={x(now)} cy={pad.t - 4} r={5} fill={c.red} />
           </>
         )}
         {[0, 6, 12, 18].map((hh) => {
-          const t = from + hh * 3600_000;
+          const tt = from + hh * 3600_000;
           return (
-            <SvgText key={hh} x={x(t) + 2} y={height - 6} fontSize={12} fontFamily={fonts.medium} fill={colors.muted}>
-              {`${String(hh).padStart(2, '0')}:00`}
+            <SvgText key={hh} x={x(tt) + 2} y={height - 4} fontSize={11} fontFamily={FONT} fill={c.secondaryLabel}>
+              {clock(tt, utcOffsetSeconds)}
             </SvgText>
           );
         })}

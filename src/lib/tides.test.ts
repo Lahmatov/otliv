@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildForecast, findExtremes, fmtTime, localIsoToEpoch, walkWindows } from './tides.ts';
+import { beachClock, buildForecast, findExtremes, localIsoToEpoch, walkWindows } from './tides.ts';
 
 const HOUR = 3600_000;
 // Полусуточный прилив M2 (12.42 ч), амплитуда 1.5 м.
@@ -43,7 +43,7 @@ test('окна прогулки только в светлое время', () =
 test('локальное время Open-Meteo переводится с учётом смещения', () => {
   const t = localIsoToEpoch('2026-06-01T12:00', 3 * 3600);
   assert.equal(new Date(t).toISOString(), '2026-06-01T09:00:00.000Z');
-  assert.equal(fmtTime(t, 3 * 3600), '12:00');
+  assert.deepEqual(beachClock(t, 3 * 3600), { hours: 12, minutes: 0 });
 });
 
 test('слабые приливы помечаются', () => {
