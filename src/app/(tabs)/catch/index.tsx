@@ -2,15 +2,18 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, View } from 'react-native';
-import { Button, Card, Chip, EmptyState, Icon, Screen, Section, Txt } from '../../../components/ui';
+import { useMemo, useState } from 'react';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { CollectibleCard } from '../../../components/CollectibleCard';
+import { Mascot } from '../../../components/Mascot';
+import { CardReveal, ConfidenceMeter } from '../../../components/Reveal';
+import { Button, Card, Chip, EmptyState, Icon, Screen, Txt } from '../../../components/ui';
 import { useI18n } from '../../../i18n/useI18n';
 import { beachText } from '../../../lib/beaches';
 import { ClaudeError, identifyCreature, type IdentifyOutput } from '../../../lib/claude';
-import { groupInfo, localizeSpecies, starterDex, type Species } from '../../../lib/creatures';
+import { dex, groupInfo, speciesFromDex, type CreatureGroup, type Species } from '../../../lib/creatures';
 import { newId, persistPhoto, useApp } from '../../../lib/store';
-import { alpha, radius, rarityColor, spacing, useTheme } from '../../../theme';
+import { alpha, radius, spacing, useTheme } from '../../../theme';
 
 interface Shot {
   uri: string; // уменьшенная копия во временной папке
@@ -44,7 +47,11 @@ export default function CatchScreen() {
   const [result, setResult] = useState<IdentifyOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [manual, setManual] = useState(false);
+  const [filter, setFilter] = useState<CreatureGroup | 'all'>('all');
   const beachName = beachText(beach, lang, t('beaches.my')).name;
+
+  const guide = useMemo(() => dex.map((e) => speciesFromDex(e, lang)).sort((a, b) => a.rarity - b.rarity || a.name.localeCompare(b.name, lang)), [lang]);
+  const guideGroups = useMemo(() => [...new Set(guide.map((s) => s.group))], [guide]);
 
   const reset = () => {
     setShot(null);
@@ -53,10 +60,7 @@ export default function CatchScreen() {
     setManual(false);
   };
 
-  const errorText = (e: unknown) => {
-    if (e instanceof ClaudeError) return t(`claude.${e.code}`, { s: e.status ?? '?' });
-    return t('claude.server', { s: '?' });
-  };
+  const errorText = (e: unknown) => (e instanceof ClaudeError ? t(`claude.${e.code}`, { s: e.status ?? '?' }) : t('claude.server', { s: '?' }));
 
   const identify = async (s: Shot) => {
     if (!apiKey) {
@@ -107,36 +111,25 @@ export default function CatchScreen() {
     const id = newId();
     const loc = await quietLocation();
     const photoUri = shot ? persistPhoto(shot.uri, id) : null;
-    await addCatch({
-      id,
-      speciesKey: species.key,
-      species,
-      photoUri,
-      caughtAt: new Date().toISOString(),
-      beachName,
-      lat: loc?.lat ?? null,
-      lon: loc?.lon ?? null,
-      nickname: null,
-      identifiedBy: by,
-      confidence,
-    });
+    await addCatch({ id, speciesKey: species.key, species, photoUri, caughtAt: new Date().toISOString(), beachName, lat: loc?.lat ?? null, lon: loc?.lon ?? null, nickname: null, identifiedBy: by, confidence });
     reset();
     router.navigate({ pathname: '/album/[id]', params: { id, fresh: '1' } });
   };
 
   const isNew = (key: string) => !catches.some((x) => x.speciesKey === key);
+  const unsure = result ? result.confidence < 0.5 || !result.isSeaCreature : false;
 
   return (
     <Screen>
       {!shot ? (
-        <Card style={{ paddingVertical: spacing.xl }}>
+        <Card style={{ paddingVertical: spacing.l }}>
           <EmptyState
-            icon={{ ios: 'camera.viewfinder', android: 'photo_camera' }}
+            art={<Mascot mood="idle" size={150} accessibilityLabel={t('mascot.a11y')} />}
             title={t('catch.hero.title')}
             body={t('catch.hero.body')}
             action={
               <View style={{ alignSelf: 'stretch', gap: spacing.m, marginTop: spacing.s }}>
-                <Button title={t('catch.camera')} icon={{ ios: 'camera.fill', android: 'photo_camera' }} onPress={() => take(true)} loading={busy} />
+                <Button title={t('catch.camera')} variant="coral" icon={{ ios: 'camera.fill', android: 'photo_camera' }} onPress={() => take(true)} loading={busy} />
                 <Button title={t('catch.library')} icon={{ ios: 'photo.on.rectangle', android: 'image' }} variant="tinted" onPress={() => take(false)} disabled={busy} />
               </View>
             }
@@ -150,89 +143,100 @@ export default function CatchScreen() {
             </View>
           ) : null}
         </Card>
-      ) : (
-        <Image source={{ uri: shot.uri }} style={styles.preview} accessibilityIgnoresInvertColors />
-      )}
+      ) : null}
 
-      {busy && shot ? (
-        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.m }}>
-          <ActivityIndicator />
-          <Txt>{t('catch.analyzing')}</Txt>
+      {shot && (busy || (!result && !manual)) ? (
+        <Card style={{ alignItems: 'center', gap: spacing.l }}>
+          <Image source={{ uri: shot.uri }} style={styles.preview} accessibilityIgnoresInvertColors />
+          {busy ? (
+            <>
+              <Mascot mood="curious" size={110} />
+              <ConfidenceMeter busy />
+              <Txt variant="headline">{t('catch.analyzing')}</Txt>
+            </>
+          ) : null}
         </Card>
       ) : null}
 
       {error ? (
-        <Card style={{ gap: spacing.m }}>
-          <View style={{ flexDirection: 'row', gap: spacing.m, alignItems: 'center' }}>
-            <Icon name={{ ios: 'exclamationmark.triangle.fill', android: 'error' }} color={c.orange} />
-            <Txt style={{ flex: 1 }}>{error}</Txt>
-          </View>
-          <View style={{ flexDirection: 'row', gap: spacing.s, flexWrap: 'wrap' }}>
+        <Card style={{ gap: spacing.m, alignItems: 'center' }}>
+          <Mascot mood="unsure" size={100} />
+          <Txt style={{ textAlign: 'center' }}>{error}</Txt>
+          <View style={{ flexDirection: 'row', gap: spacing.s, flexWrap: 'wrap', justifyContent: 'center' }}>
             {shot ? <Button title={t('common.retry')} compact onPress={() => identify(shot)} /> : null}
             {shot ? <Button title={t('catch.wrong')} variant="tinted" compact onPress={() => setManual(true)} /> : null}
           </View>
         </Card>
       ) : null}
 
-      {result ? (
-        <Card style={{ gap: spacing.m }}>
-          <View style={{ flexDirection: 'row', gap: spacing.s, flexWrap: 'wrap' }}>
-            <Chip label={isNew(result.species.key) ? `✨ ${t('catch.new')}` : t('catch.already')} color={isNew(result.species.key) ? alpha(c.yellow, 0.35) : undefined} />
-            <Chip label={t('catch.confidence', { p: Math.round(result.confidence * 100) })} />
-          </View>
-          <View>
-            <Txt variant="title2">
-              {groupInfo[result.species.group].emoji} {result.species.name}
+      {result && !manual ? (
+        <View style={{ gap: spacing.l }}>
+          <CardReveal rarity={result.species.rarity}>
+            <CollectibleCard species={result.species} photoUri={shot?.uri} size="large" />
+          </CardReveal>
+          <Card style={{ gap: spacing.m }}>
+            <View style={{ flexDirection: 'row', gap: spacing.m, alignItems: 'center' }}>
+              <Mascot mood={unsure ? 'unsure' : 'happy'} size={72} />
+              <View style={[styles.bubble, { backgroundColor: c.cardInset }]}>
+                <Txt>{unsure ? t('catch.unsure') : `«${result.greeting}»`}</Txt>
+              </View>
+            </View>
+            <ConfidenceMeter busy={false} confidence={result.confidence} />
+            <Txt variant="caption" color={c.secondaryLabel} style={{ textAlign: 'center' }}>
+              {t('ai.label')}
             </Txt>
-            <Txt variant="subheadline" color={c.secondaryLabel} style={{ fontStyle: 'italic' }}>
-              {result.species.latin}
-            </Txt>
-            <Txt variant="footnote" color={rarityColor(result.species.rarity, c)} style={{ fontWeight: '600', marginTop: 2 }}>
-              {'★'.repeat(result.species.rarity)} {t(`rarity.${result.species.rarity}`)} · {t(`group.${result.species.group}`)}
-            </Txt>
-          </View>
-          <Txt>«{result.greeting}»</Txt>
-          {!result.isSeaCreature ? <Txt color={c.orange}>{t('catch.notCreature')}</Txt> : null}
-          <View style={[styles.hint, { backgroundColor: alpha(c.orange, 0.12), marginTop: 0 }]}>
-            <Icon name={{ ios: 'hand.raised.fill', android: 'back_hand' }} size={18} color={c.orange} />
-            <Txt variant="subheadline" style={{ flex: 1 }}>
-              {result.species.safety}
-            </Txt>
-          </View>
-          <Button title={t('catch.add')} icon={{ ios: 'plus', android: 'add' }} onPress={() => save(result.species, 'claude', result.confidence)} />
-          <View style={{ flexDirection: 'row', gap: spacing.s, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <Button title={t('catch.wrong')} variant="plain" compact onPress={() => setManual(true)} />
-            <Button title={t('catch.retake')} variant="plain" compact onPress={reset} />
-          </View>
-        </Card>
+            <View style={{ flexDirection: 'row', gap: spacing.s, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <Chip label={isNew(result.species.key) ? `✨ ${t('catch.new')}` : t('catch.already')} color={isNew(result.species.key) ? alpha(c.sun, 0.45) : undefined} />
+              <Chip label={t('catch.confidence', { p: Math.round(result.confidence * 100) })} />
+            </View>
+            <View style={[styles.hint, { backgroundColor: alpha(c.orange, 0.14), marginTop: 0 }]}>
+              <Icon name={{ ios: 'hand.raised.fill', android: 'back_hand' }} size={20} color={c.orange} />
+              <Txt variant="callout" style={{ flex: 1 }}>
+                {result.species.safety}
+              </Txt>
+            </View>
+            <Button title={t('catch.add')} icon={{ ios: 'plus.circle.fill', android: 'add_circle' }} onPress={() => save(result.species, 'claude', result.confidence)} />
+            <View style={{ flexDirection: 'row', gap: spacing.s, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <Button title={t('catch.wrong')} variant="plain" compact onPress={() => setManual(true)} />
+              <Button title={t('catch.retake')} variant="plain" compact onPress={reset} />
+            </View>
+          </Card>
+        </View>
       ) : null}
 
       {manual && shot ? (
-        <Section title={t('catch.pick.title')} footer={t('catch.pick.body')}>
+        <View style={{ gap: spacing.m }}>
+          <Image source={{ uri: shot.uri }} style={[styles.preview, { alignSelf: 'center', width: 160 }]} />
+          <Txt variant="title2">{t('catch.pick.title')}</Txt>
+          <Txt color={c.secondaryLabel}>{t('catch.pick.body')}</Txt>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.s }}>
+            <Chip label={t('album.all')} selected={filter === 'all'} onPress={() => setFilter('all')} />
+            {guideGroups.map((g) => (
+              <Chip key={g} label={`${groupInfo[g].emoji} ${t(`group.${g}`)}`} selected={filter === g} onPress={() => setFilter(g)} />
+            ))}
+          </ScrollView>
           <View style={styles.grid}>
-            {starterDex.map((raw) => {
-              const sp = localizeSpecies(raw, lang);
-              const g = groupInfo[sp.group];
-              return (
+            {guide
+              .filter((sp) => filter === 'all' || sp.group === filter)
+              .map((sp) => (
                 <Pressable
                   key={sp.key}
                   onPress={() => save(sp, 'manual', null)}
                   accessibilityRole="button"
                   accessibilityLabel={sp.name}
                   android_ripple={{ color: c.fill }}
-                  style={({ pressed }) => [styles.dexItem, { backgroundColor: alpha(g.color, c.dark ? 0.25 : 0.14) }, pressed && { opacity: 0.7 }]}
+                  style={({ pressed }) => [styles.dexItem, { backgroundColor: alpha(groupInfo[sp.group].color, c.dark ? 0.25 : 0.15) }, pressed && { transform: [{ scale: 0.96 }] }]}
                 >
-                  <Txt style={{ fontSize: 30, lineHeight: 36 }}>{g.emoji}</Txt>
-                  <Txt variant="footnote" style={{ textAlign: 'center', fontWeight: '600' }} numberOfLines={2}>
+                  <Txt style={{ fontSize: 34, lineHeight: 42 }}>{sp.emoji ?? groupInfo[sp.group].emoji}</Txt>
+                  <Txt variant="caption" style={{ textAlign: 'center' }} numberOfLines={2}>
                     {sp.name}
                   </Txt>
                 </Pressable>
-              );
-            })}
+              ))}
           </View>
-        </Section>
+          <Button title={t('common.cancel')} variant="plain" onPress={reset} />
+        </View>
       ) : null}
-      {manual && shot ? <Button title={t('common.cancel')} variant="plain" onPress={reset} /> : null}
     </Screen>
   );
 }
@@ -240,6 +244,7 @@ export default function CatchScreen() {
 const styles = StyleSheet.create({
   preview: { width: '100%', aspectRatio: 1, borderRadius: radius.l },
   hint: { flexDirection: 'row', gap: spacing.s, alignItems: 'center', padding: spacing.m, borderRadius: radius.m, marginTop: spacing.m },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s, padding: spacing.m },
-  dexItem: { width: '31.5%', alignItems: 'center', padding: spacing.s, borderRadius: radius.m, gap: 4, minHeight: 92, justifyContent: 'center' },
+  bubble: { flex: 1, padding: spacing.m, borderRadius: radius.l, borderBottomLeftRadius: 6 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s },
+  dexItem: { width: '31.5%', alignItems: 'center', padding: spacing.s, borderRadius: radius.m, gap: 4, minHeight: 104, justifyContent: 'center' },
 });

@@ -42,4 +42,4 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Project skills
 
-Project-specific guidance lives in `.claude/skills/`: `otliv-mobile-dev` (run/check/build), `tide-data` (tide source and algorithms), `sea-creature-dex` (collection + Claude identification), `app-design-system` (HIG / Material 3 design system, light & dark), `i18n` (localization), `lidar-shape-scan` (3D scan plan). Read the relevant one before changing that area. Note: Expo routes here live in `src/app/`.
+Project-specific guidance lives in `.claude/skills/`: `otliv-mobile-dev` (run/check/build), `tide-data` (tide source and algorithms), `sea-creature-dex` (collection + Claude identification), `app-design-system` (HIG / Material 3 design system, light & dark), `i18n` (localization), `lidar-shape-scan` (3D scan plan), `app-store-compliance` (store audit — run `bash scripts/store-audit.sh`; vendored, ORA 2.3), `mobile-app-ui-design` (general mobile UI principles; vendored, MIT). Read the relevant one before changing that area. Note: Expo routes here live in `src/app/`.

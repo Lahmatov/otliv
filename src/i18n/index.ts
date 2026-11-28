@@ -1,6 +1,7 @@
 // Ядро локализации без зависимостей от React Native (тестируется в Node).
 // Чтобы добавить язык: создайте файл по образцу en.ts и допишите его в LANGS ниже.
 import { en, enCalendar } from './en.ts';
+import { pt, ptCalendar } from './pt.ts';
 import { ru, ruCalendar } from './ru.ts';
 
 export type Key = keyof typeof ru;
@@ -15,6 +16,7 @@ export interface Calendar {
 export const LANGS = {
   ru: { name: 'Русский', englishName: 'Russian', dict: ru as Dict, calendar: ruCalendar as Calendar, decimal: ',' },
   en: { name: 'English', englishName: 'English', dict: en, calendar: enCalendar as Calendar, decimal: '.' },
+  pt: { name: 'Português', englishName: 'European Portuguese (pt-PT)', dict: pt, calendar: ptCalendar as Calendar, decimal: ',' },
 } as const;
 
 export type Lang = keyof typeof LANGS;

@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { router, Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Platform, TextInput, View } from 'react-native';
+import { Alert, Platform, TextInput } from 'react-native';
 import { Button, Row, Screen, Section, Txt } from '../components/ui';
 import { useI18n } from '../i18n/useI18n';
 import { beachText, distanceKm, presetBeaches, type Beach } from '../lib/beaches';
@@ -21,7 +21,7 @@ export default function BeachesScreen() {
     const out = q
       ? list.filter((b) => {
           const tx = beachText(b, lang, t('beaches.my'));
-          return `${b.name} ${b.region} ${b.en?.name ?? ''} ${b.en?.region ?? ''} ${tx.name}`.toLowerCase().includes(q);
+          return `${b.name} ${b.region} ${b.en?.name ?? ''} ${b.en?.region ?? ''} ${b.pt?.region ?? ''} ${tx.name}`.toLowerCase().includes(q);
         })
       : list;
     return here ? [...out].sort((a, b) => distanceKm(here, a) - distanceKm(here, b)) : out;
@@ -93,11 +93,16 @@ export default function BeachesScreen() {
             {saved.map(renderRow)}
           </Section>
         ) : null}
-        <View>
-          <Section title={t('beaches.all')} inset={spacing.l + 32 + spacing.m}>
-            {presets.map(renderRow)}
+        {presets.some((b) => b.country === 'PT') ? (
+          <Section title={`🇵🇹 ${t('beaches.portugal')}`} inset={spacing.l + 32 + spacing.m}>
+            {presets.filter((b) => b.country === 'PT').map(renderRow)}
           </Section>
-        </View>
+        ) : null}
+        {presets.some((b) => b.country !== 'PT') ? (
+          <Section title={`🌍 ${t('beaches.world')}`} inset={spacing.l + 32 + spacing.m}>
+            {presets.filter((b) => b.country !== 'PT').map(renderRow)}
+          </Section>
+        ) : null}
       </Screen>
     </>
   );

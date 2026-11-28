@@ -1,0 +1,21 @@
+{
+  "build": "1.0.0 (1)",
+  "checked_on": "2026-11-28",
+  "enforce": false,
+  "checks": {
+    "demo_account": "n/a",
+    "live_backend": "todo",
+    "review_notes": "todo",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "n/a",
+    "privacy_labels_match_runtime": "todo",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "No accounts or login in the app.",
+    "account_deletion_device_test": "No accounts are created; all data stays on the device and is removed with the app.",
+    "iap_reachable_by_reviewer": "No in-app purchases.",
+    "live_backend": "Tides come from Open-Meteo (public); recognition needs a reviewer-supplied or test Anthropic key — describe in review notes.",
+    "privacy_labels_match_runtime": "Photos and coarse location (1 decimal) go to Anthropic for identification; coarse location (2 decimals) to Open-Meteo. Must match App Privacy + Data Safety forms."
+  }
+}

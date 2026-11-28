@@ -1,13 +1,13 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useI18n } from '../../i18n/useI18n';
-import { useTheme } from '../../theme';
+import { fonts, useTheme } from '../../theme';
 
 /** Системная панель вкладок: Liquid Glass на iOS 26, Material 3 Navigation Bar на Android. */
 export default function TabsLayout() {
   const c = useTheme();
   const { t } = useI18n();
   return (
-    <NativeTabs tintColor={c.tint} minimizeBehavior="onScrollDown">
+    <NativeTabs tintColor={c.tint} minimizeBehavior="onScrollDown" labelStyle={{ fontFamily: fonts.bold, fontSize: 12 }}>
       <NativeTabs.Trigger name="tides">
         <NativeTabs.Trigger.Icon sf={{ default: 'water.waves', selected: 'water.waves' }} md="waves" />
         <NativeTabs.Trigger.Label>{t('tab.tides')}</NativeTabs.Trigger.Label>

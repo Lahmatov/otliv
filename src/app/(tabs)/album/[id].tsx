@@ -1,12 +1,16 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Image, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { CollectibleCard } from '../../../components/CollectibleCard';
+import { Mascot } from '../../../components/Mascot';
 import { Button, Card, Chip, Icon, Row, Screen, Section, StatBar, Txt } from '../../../components/ui';
 import { useI18n } from '../../../i18n/useI18n';
 import { askAboutCreature, ClaudeError, MAX_QUESTION_LENGTH, type ChatTurn } from '../../../lib/claude';
-import { groupInfo, levelFor, localizeSpecies } from '../../../lib/creatures';
+import { findDex, groupInfo, levelFor, localizeSpecies } from '../../../lib/creatures';
 import { MAX_NICKNAME_LENGTH, useApp } from '../../../lib/store';
 import { alpha, radius, rarityColor, spacing, type, useTheme } from '../../../theme';
+
+const dangerEmoji = { none: '✅', pinch: '🦀', prickly: '🌵', sting: '⚡', venomous: '☠️' } as const;
 
 // Защита от случайных больших трат с ключа: не больше 15 вопросов за одно открытие карточки.
 const MAX_QUESTIONS_PER_VISIT = 15;
@@ -78,7 +82,7 @@ export default function CreatureScreen() {
 
       {fresh ? (
         <Card style={{ backgroundColor: alpha(c.green, c.dark ? 0.18 : 0.12), flexDirection: 'row', gap: spacing.m, alignItems: 'center' }}>
-          <Icon name={{ ios: 'checkmark.seal.fill', android: 'verified' }} color={c.green} size={30} />
+          <Mascot mood="happy" size={64} />
           <View style={{ flex: 1 }}>
             <Txt variant="headline">{same.length === 1 ? t('creature.celebrate.new') : t('creature.celebrate.level', { n: level })}</Txt>
             <Txt variant="subheadline" color={c.secondaryLabel}>
@@ -88,20 +92,20 @@ export default function CreatureScreen() {
         </Card>
       ) : null}
 
-      <View style={[styles.hero, { backgroundColor: alpha(g.color, c.dark ? 0.28 : 0.16) }]}>
-        {item.photoUri ? <Image source={{ uri: item.photoUri }} style={StyleSheet.absoluteFill} /> : <Txt style={{ fontSize: 120, lineHeight: 140 }}>{g.emoji}</Txt>}
-      </View>
+      <CollectibleCard species={sp} photoUri={item.photoUri} nickname={item.nickname} level={level} count={same.length} size="large" />
 
       <View style={{ gap: spacing.s }}>
-        <Txt variant="title1">{name}</Txt>
+        {item.nickname ? (
+          <Txt variant="subheadline" color={c.secondaryLabel}>
+            {sp.name}
+          </Txt>
+        ) : null}
         <Txt variant="subheadline" color={c.secondaryLabel} style={{ fontStyle: 'italic' }}>
-          {item.nickname ? `${sp.name} · ` : ''}
           {sp.latin}
         </Txt>
         <View style={{ flexDirection: 'row', gap: spacing.s, flexWrap: 'wrap' }}>
-          <Chip label={`${g.emoji} ${t(`group.${sp.group}`)}`} color={alpha(g.color, 0.22)} />
-          <Chip label={`${'★'.repeat(sp.rarity)} ${t(`rarity.${sp.rarity}`)}`} color={alpha(rarityColor(sp.rarity, c) === c.secondaryLabel ? '#8E8E93' : rarityColor(sp.rarity, c), 0.22)} />
-          <Chip label={t('album.level', { n: level })} />
+          {sp.danger ? <Chip label={`${dangerEmoji[sp.danger]} ${t(`danger.${sp.danger}`)}`} color={sp.danger === 'none' ? alpha(c.green, 0.2) : alpha(c.red, sp.danger === 'venomous' ? 0.3 : 0.16)} /> : null}
+          {sp.protected ? <Chip label={`🛡️ ${t('creature.protected')}`} color={alpha(c.sun, 0.4)} /> : null}
         </View>
       </View>
 
@@ -131,7 +135,8 @@ export default function CreatureScreen() {
         </View>
       </Section>
 
-      <Section title={t('creature.about')} footer={sp.lang && sp.lang !== lang ? t('creature.langNote') : undefined}>
+      <Section title={t('creature.about')} footer={[item.identifiedBy === 'claude' && !findDex(sp.key) ? t('ai.label') : null, sp.lang && sp.lang !== lang ? t('creature.langNote') : null].filter(Boolean).join(' · ') || undefined}>
+        {sp.zone ? <Info label={t('creature.zone')} text={t(`zone.${sp.zone}`)} /> : null}
         <Info label={t('creature.shape')} text={sp.shape} />
         <Info label={t('creature.size')} text={t('creature.size.value', { v: sp.sizeCm })} />
         <Info label={t('creature.habitat')} text={sp.habitat} />
@@ -149,7 +154,7 @@ export default function CreatureScreen() {
         ))}
       </Section>
 
-      <Section title={t('creature.ask')}>
+      <Section title={t('creature.ask')} footer={apiKey ? t('ai.label') : undefined}>
         {!apiKey ? (
           <View style={{ padding: spacing.l, gap: spacing.m }}>
             <Txt color={c.secondaryLabel}>{t('creature.ask.noKey', { name: sp.name })}</Txt>

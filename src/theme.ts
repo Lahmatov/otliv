@@ -1,28 +1,31 @@
-// Дизайн-система по гайдлайнам платформ (Apple HIG iOS 26 / Material 3):
-// системный шрифт (SF Pro / Roboto), семантические цвета для светлой и тёмной темы,
-// типографическая шкала HIG с поддержкой Dynamic Type (масштабирование шрифта включено по умолчанию).
-import { useColorScheme, type TextStyle } from 'react-native';
+// Дизайн-система «Отлива»: тренды детских приложений 2025–26 поверх нативной навигации.
+// Палитра «море и песок» для светлой и тёмной («ночное море») темы, округлый шрифт Nunito
+// (кириллица + латиница с диакритикой для португальского), крупные кегли и тач-цели для детей.
+// Обоснование — .claude/skills/app-design-system/references/kids-trends-2026.md
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, useColorScheme, type TextStyle } from 'react-native';
 
 export interface Palette {
   dark: boolean;
-  /** Фон экрана со сгруппированными секциями (systemGroupedBackground). */
+  /** Фон экрана. */
   bg: string;
-  /** Фон карточек/ячеек (secondarySystemGroupedBackground). */
+  /** Поверхность карточек. */
   card: string;
-  /** Вложенный фон внутри карточки (tertiarySystemGroupedBackground). */
+  /** Вложенная/приподнятая поверхность. */
   cardInset: string;
   label: string;
   secondaryLabel: string;
   tertiaryLabel: string;
   separator: string;
-  /** Заливка контролов (systemFill). */
+  /** Заливка полей и неактивных чипов. */
   fill: string;
-  /** Акцент бренда — морской синий. */
+  /** Основной акцент — бирюзовое море. */
   tint: string;
-  /** Текст поверх tint. */
   onTint: string;
-  /** Полупрозрачный tint для «tinted»-кнопок и чипов. */
   tintSoft: string;
+  coral: string;
+  sun: string;
+  sand: string;
   red: string;
   green: string;
   yellow: string;
@@ -39,82 +42,121 @@ export interface Palette {
 
 const light: Palette = {
   dark: false,
-  bg: '#F2F2F7',
+  bg: '#F2FAFB',
   card: '#FFFFFF',
-  cardInset: '#F2F2F7',
-  label: '#000000',
-  secondaryLabel: 'rgba(60,60,67,0.6)',
-  tertiaryLabel: 'rgba(60,60,67,0.3)',
-  separator: 'rgba(60,60,67,0.29)',
-  fill: 'rgba(120,120,128,0.12)',
-  tint: '#0A6FD6',
+  cardInset: '#E4F2F4',
+  label: '#0B2A3A',
+  secondaryLabel: '#4A6572',
+  tertiaryLabel: '#8FA3AD',
+  separator: 'rgba(11,42,58,0.10)',
+  fill: 'rgba(14,124,134,0.08)',
+  tint: '#0E7C86',
   onTint: '#FFFFFF',
-  tintSoft: 'rgba(10,111,214,0.12)',
-  red: '#FF3B30',
-  green: '#34C759',
-  yellow: '#FFCC00',
-  orange: '#FF9500',
-  purple: '#AF52DE',
-  teal: '#30B0C7',
-  water: '#4FB6E8',
-  waterDeep: '#0A6FD6',
-  day: 'rgba(255,204,0,0.10)',
-  night: 'rgba(120,120,128,0.12)',
-  walk: 'rgba(52,199,89,0.22)',
+  tintSoft: 'rgba(14,124,134,0.12)',
+  coral: '#FF6B5A',
+  sun: '#FFC93C',
+  sand: '#F6E7C8',
+  red: '#E5484D',
+  green: '#2FA86A',
+  yellow: '#FFC93C',
+  orange: '#FF8A3D',
+  purple: '#9B5CF6',
+  teal: '#0E7C86',
+  water: '#5CC8D6',
+  waterDeep: '#0E7C86',
+  day: 'rgba(255,201,60,0.18)',
+  night: 'rgba(11,42,58,0.06)',
+  walk: 'rgba(61,190,122,0.28)',
 };
 
 const dark: Palette = {
   dark: true,
-  bg: '#000000',
-  card: '#1C1C1E',
-  cardInset: '#2C2C2E',
-  label: '#FFFFFF',
-  secondaryLabel: 'rgba(235,235,245,0.6)',
-  tertiaryLabel: 'rgba(235,235,245,0.3)',
-  separator: 'rgba(84,84,88,0.65)',
-  fill: 'rgba(120,120,128,0.36)',
-  tint: '#4DA3FF',
-  onTint: '#000000',
-  tintSoft: 'rgba(77,163,255,0.18)',
-  red: '#FF453A',
-  green: '#30D158',
-  yellow: '#FFD60A',
-  orange: '#FF9F0A',
-  purple: '#BF5AF2',
-  teal: '#40C8E0',
-  water: '#2E8FD0',
-  waterDeep: '#1B5FA8',
-  day: 'rgba(255,214,10,0.10)',
-  night: 'rgba(0,0,0,0.0)',
-  walk: 'rgba(48,209,88,0.25)',
+  bg: '#08202B',
+  card: '#0F2F3D',
+  cardInset: '#163E4F',
+  label: '#E8F6F8',
+  secondaryLabel: '#9CC3CC',
+  tertiaryLabel: '#5E8692',
+  separator: 'rgba(232,246,248,0.10)',
+  fill: 'rgba(79,209,197,0.12)',
+  tint: '#4FD1C5',
+  onTint: '#08202B',
+  tintSoft: 'rgba(79,209,197,0.16)',
+  coral: '#FF8A7A',
+  sun: '#FFD166',
+  sand: '#3B3426',
+  red: '#FF6B6B',
+  green: '#4ADE80',
+  yellow: '#FFD166',
+  orange: '#FFA45C',
+  purple: '#B48CFF',
+  teal: '#4FD1C5',
+  water: '#1F8E9C',
+  waterDeep: '#4FD1C5',
+  day: 'rgba(255,209,102,0.10)',
+  night: 'rgba(0,0,0,0.25)',
+  walk: 'rgba(74,222,128,0.22)',
 };
 
 export function useTheme(): Palette {
   return useColorScheme() === 'dark' ? dark : light;
 }
 
-/** Типографическая шкала Apple HIG (размеры по умолчанию, pt). */
+/** Системная настройка «Уменьшить движение» — тогда отключаем праздничные анимации и блики. */
+export function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(setReduced)
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
+    return () => sub.remove();
+  }, []);
+  return reduced;
+}
+
+export const fonts = {
+  semibold: 'Nunito_600SemiBold',
+  bold: 'Nunito_700Bold',
+  extrabold: 'Nunito_800ExtraBold',
+  black: 'Nunito_900Black',
+};
+
+/**
+ * Шкала для детей: основной текст 18, вторичный ≥ 15, заголовки 900.
+ * Начертание задаётся семейством (а не fontWeight), чтобы на Android не было «синтетического» жирного.
+ */
 export const type = {
-  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: '700' },
-  title1: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
-  title2: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
-  title3: { fontSize: 20, lineHeight: 25, fontWeight: '600' },
-  headline: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
-  body: { fontSize: 17, lineHeight: 22, fontWeight: '400' },
-  callout: { fontSize: 16, lineHeight: 21, fontWeight: '400' },
-  subheadline: { fontSize: 15, lineHeight: 20, fontWeight: '400' },
-  footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
-  caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
+  hero: { fontSize: 56, lineHeight: 60, fontFamily: fonts.black },
+  largeTitle: { fontSize: 34, lineHeight: 40, fontFamily: fonts.black },
+  title1: { fontSize: 30, lineHeight: 36, fontFamily: fonts.black },
+  title2: { fontSize: 24, lineHeight: 30, fontFamily: fonts.extrabold },
+  title3: { fontSize: 20, lineHeight: 26, fontFamily: fonts.extrabold },
+  headline: { fontSize: 18, lineHeight: 24, fontFamily: fonts.extrabold },
+  body: { fontSize: 18, lineHeight: 25, fontFamily: fonts.semibold },
+  callout: { fontSize: 17, lineHeight: 23, fontFamily: fonts.semibold },
+  subheadline: { fontSize: 15, lineHeight: 21, fontFamily: fonts.semibold },
+  footnote: { fontSize: 15, lineHeight: 20, fontFamily: fonts.semibold },
+  caption: { fontSize: 13, lineHeight: 17, fontFamily: fonts.bold },
+  label: { fontSize: 15, lineHeight: 20, fontFamily: fonts.extrabold },
 } satisfies Record<string, TextStyle>;
 
-export const spacing = { xs: 4, s: 8, m: 12, l: 16, xl: 20, xxl: 32 };
-/** Радиусы: крупные скругления в духе iOS 26 / Material 3 Expressive. */
-export const radius = { s: 10, m: 16, l: 24, pill: 999 };
+export const spacing = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 };
+/** Радиусы: капсула для кнопок и чипов, 24 для карточек, 32 для шторок, 16 для миниатюр. */
+export const radius = { s: 12, m: 16, l: 24, xl: 32, pill: 999 };
+/** Минимальная тач-цель для детей (больше 44 у Apple, как 48 у Material). */
+export const touch = { min: 48, primary: 62 };
+
+/** Пружина по брифу: damping 15, stiffness 200, mass 1. */
+export const spring = { damping: 15, stiffness: 200, mass: 1 };
 
 export type Rarity = 1 | 2 | 3 | 4 | 5;
 
-export function rarityColor(r: Rarity, c: Palette): string {
-  return [c.secondaryLabel, c.green, c.tint, c.purple, c.orange][r - 1];
+/** Цвет рамки редкости (всегда вместе со звёздами и словом — не только цветом). */
+export const rarityColors: Record<Rarity, string> = { 1: '#8FA3AD', 2: '#3DBE7A', 3: '#2F8CFF', 4: '#9B5CF6', 5: '#FFB020' };
+
+export function rarityColor(r: Rarity, _c?: Palette): string {
+  return rarityColors[r];
 }
 
 /** Полупрозрачная версия hex-цвета (#RRGGBB → rgba). */
@@ -123,4 +165,16 @@ export function alpha(hex: string, a: number): string {
   if (!m) return hex;
   const n = parseInt(m[1], 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+/** Затемнение hex-цвета (для «пухлого» нижнего края кнопок). */
+export function shade(hex: string, amount = 0.22): string {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const f = (v: number) => Math.max(0, Math.round(v * (1 - amount)));
+  const r = f((n >> 16) & 255);
+  const g = f((n >> 8) & 255);
+  const b = f(n & 255);
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
 }

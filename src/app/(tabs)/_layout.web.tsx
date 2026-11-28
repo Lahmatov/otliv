@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Icon } from '../../components/ui';
 import { useI18n } from '../../i18n/useI18n';
-import { useTheme } from '../../theme';
+import { fonts, useTheme } from '../../theme';
 
 /** Веб-версия: нижняя панель вкладок в стиле Material 3 (на телефонах используется системная NativeTabs). */
 export default function TabsLayout() {
@@ -17,7 +17,8 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: c.tint,
         tabBarInactiveTintColor: c.secondaryLabel,
-        tabBarStyle: { backgroundColor: c.card, borderTopColor: c.separator },
+        tabBarStyle: { backgroundColor: c.card, borderTopColor: c.separator, height: 64 },
+        tabBarLabelStyle: { fontFamily: fonts.bold, fontSize: 12 },
       }}
     >
       <Tabs.Screen name="tides" options={{ title: t('tab.tides'), tabBarIcon: icon('waves') }} />

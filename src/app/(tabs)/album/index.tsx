@@ -1,19 +1,21 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
-import { CreatureCard } from '../../../components/CreatureCard';
-import { Button, Card, Chip, EmptyState, Txt } from '../../../components/ui';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { CollectibleCard } from '../../../components/CollectibleCard';
+import { Mascot } from '../../../components/Mascot';
+import { Button, Chip, EmptyState, Screen, Txt, softShadow } from '../../../components/ui';
 import { useI18n } from '../../../i18n/useI18n';
-import { groupInfo, levelFor, type Catch, type CreatureGroup } from '../../../lib/creatures';
+import { dex, dexKey, groupInfo, levelFor, localizeSpecies, speciesFromDex, type Catch, type CreatureGroup } from '../../../lib/creatures';
 import { useApp } from '../../../lib/store';
-import { spacing, useTheme } from '../../../theme';
+import { radius, spacing, useTheme } from '../../../theme';
 
 type Filter = 'all' | CreatureGroup;
 
 export default function AlbumScreen() {
   const c = useTheme();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { catches } = useApp();
+  const { width } = useWindowDimensions();
   const [filter, setFilter] = useState<Filter>('all');
 
   // Одна карточка на вид (последняя находка), счётчик повторов → уровень.
@@ -27,66 +29,80 @@ export default function AlbumScreen() {
     return [...map.values()];
   }, [catches]);
 
-  const visible = filter === 'all' ? species : species.filter((s) => s.item.species.group === filter);
-  const groupsPresent = [...new Set(species.map((s) => s.item.species.group))];
-  const rareCount = species.filter((s) => s.item.species.rarity >= 4).length;
+  const found = new Set(species.map((s) => s.item.speciesKey));
+  const collectedDex = dex.filter((e) => found.has(dexKey(e.latin))).length;
+  const locked = dex.filter((e) => !found.has(dexKey(e.latin))).map((e) => speciesFromDex(e, lang));
+  const match = (g: CreatureGroup) => filter === 'all' || filter === g;
+  const visible = species.filter((s) => match(s.item.species.group));
+  const visibleLocked = locked.filter((s) => match(s.group)).sort((a, b) => a.rarity - b.rarity);
+  const groups = [...new Set(dex.map((e) => e.group))];
+  const colW = (Math.min(width, 700) - spacing.l * 2 - spacing.m) / 2;
+  const lockW = (Math.min(width, 700) - spacing.l * 2 - spacing.m * 2) / 3;
+  const progress = collectedDex / Math.max(1, dex.length);
 
-  if (!catches.length) {
-    return (
-      <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: c.bg }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+  return (
+    <Screen>
+      <View style={[styles.header, { backgroundColor: c.dark ? '#2A2350' : '#EEE6FF' }, softShadow(c)]}>
+        <Mascot mood={catches.length ? 'happy' : 'idle'} size={96} growth={progress} />
+        <View style={{ flex: 1, gap: spacing.s }}>
+          <Txt variant="title2">{t('album.progress', { n: collectedDex, total: dex.length })}</Txt>
+          <View style={[styles.bar, { backgroundColor: c.fill }]}>
+            <View style={{ height: '100%', width: `${Math.max(3, progress * 100)}%`, backgroundColor: c.purple, borderRadius: 8 }} />
+          </View>
+          <Txt variant="footnote" color={c.secondaryLabel}>
+            {t('album.finds')}: {catches.length} · {t('album.rare')}: {species.filter((s) => s.item.species.rarity >= 4).length}
+          </Txt>
+        </View>
+      </View>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.s }}>
+        <Chip label={t('album.all')} selected={filter === 'all'} onPress={() => setFilter('all')} />
+        {groups.map((g) => (
+          <Chip key={g} label={`${groupInfo[g].emoji} ${t(`group.${g}`)}`} selected={filter === g} onPress={() => setFilter(g)} />
+        ))}
+      </ScrollView>
+
+      {!catches.length ? (
         <EmptyState
           icon={{ ios: 'square.grid.2x2', android: 'grid_view' }}
           title={t('album.empty.title')}
           body={t('album.empty.body')}
-          action={<Button title={t('album.empty.cta')} icon={{ ios: 'camera.fill', android: 'photo_camera' }} onPress={() => router.navigate('/catch')} style={{ marginTop: spacing.s }} />}
+          action={<Button title={t('album.empty.cta')} variant="coral" icon={{ ios: 'camera.fill', android: 'photo_camera' }} onPress={() => router.navigate('/catch')} style={{ marginTop: spacing.s, alignSelf: 'stretch' }} />}
         />
-      </ScrollView>
-    );
-  }
-
-  return (
-    <FlatList
-      contentInsetAdjustmentBehavior="automatic"
-      style={{ backgroundColor: c.bg }}
-      data={visible}
-      keyExtractor={(x) => x.item.speciesKey}
-      numColumns={2}
-      columnWrapperStyle={{ gap: spacing.m }}
-      contentContainerStyle={{ padding: spacing.l, gap: spacing.m, paddingBottom: spacing.xxl * 2 }}
-      ListHeaderComponent={
-        <View style={{ gap: spacing.l, marginBottom: spacing.s }}>
-          <Card style={{ flexDirection: 'row' }}>
-            <Stat n={species.length} label={t('album.species')} />
-            <Stat n={catches.length} label={t('album.finds')} />
-            <Stat n={rareCount} label={t('album.rare')} />
-          </Card>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.s }}>
-            <Chip label={t('album.all')} selected={filter === 'all'} onPress={() => setFilter('all')} />
-            {groupsPresent.map((g) => (
-              <Chip key={g} label={`${groupInfo[g].emoji} ${t(`group.${g}`)}`} selected={filter === g} onPress={() => setFilter(g)} />
-            ))}
-          </ScrollView>
-        </View>
-      }
-      renderItem={({ item, index }) => (
-        <View style={{ flex: 1, maxWidth: visible.length % 2 === 1 && index === visible.length - 1 ? '48.5%' : undefined }}>
-          <CreatureCard item={item.item} count={item.count} level={levelFor(item.count)} onPress={() => router.push({ pathname: '/album/[id]', params: { id: item.item.id } })} />
+      ) : (
+        <View style={styles.grid}>
+          {visible.map(({ item, count }) => (
+            <Pressable
+              key={item.speciesKey}
+              onPress={() => router.push({ pathname: '/album/[id]', params: { id: item.id } })}
+              accessibilityRole="button"
+              accessibilityLabel={item.nickname || localizeSpecies(item.species, lang).name}
+              style={({ pressed }) => [{ width: colW }, pressed && { transform: [{ scale: 0.97 }] }]}
+            >
+              <CollectibleCard species={localizeSpecies(item.species, lang)} photoUri={item.photoUri} nickname={item.nickname} level={levelFor(count)} count={count} />
+            </Pressable>
+          ))}
         </View>
       )}
-    />
+
+      {visibleLocked.length ? (
+        <View style={{ gap: spacing.m }}>
+          <Txt variant="title3">{t('album.toFind')}</Txt>
+          <View style={styles.grid}>
+            {visibleLocked.map((sp) => (
+              <View key={sp.key} style={{ width: lockW }}>
+                <CollectibleCard species={sp} locked />
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
+    </Screen>
   );
 }
 
-function Stat({ n, label }: { n: number; label: string }) {
-  const c = useTheme();
-  return (
-    <View style={{ alignItems: 'center', flex: 1 }}>
-      <Txt variant="title1" style={{ fontVariant: ['tabular-nums'] }}>
-        {n}
-      </Txt>
-      <Txt variant="footnote" color={c.secondaryLabel}>
-        {label}
-      </Txt>
-    </View>
-  );
-}
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.m, padding: spacing.l, borderRadius: radius.xl },
+  bar: { height: 16, borderRadius: 8, overflow: 'hidden' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.m },
+});

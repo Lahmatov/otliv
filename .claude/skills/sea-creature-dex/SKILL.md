@@ -6,10 +6,13 @@ description: Коллекция морских жителей «как поке�
 # Морской альбом
 
 ## Модель данных (`src/lib/creatures.ts`)
-- `Species` — вид: имя (`name`), язык текстов (`lang`), латынь (lowercase латынь = `key`), `group` (тип-стихия: crab, shell, star, urchin, jelly, fish, worm, weed, anemone, octopus, other), `rarity` 1..5, форма, размер, среда, питание, факты, безопасность, как отпустить, `stats` (hp/attack/defense/speed 0..100).
+- `Species` — вид: имя (`name`), язык текстов (`lang`), зона, опасность, охрана, эмодзи, латынь (lowercase латынь = `key`), `group` (тип-стихия: crab — все ракообразные, shell, star, urchin, jelly, fish, worm, weed, anemone, octopus, slug — морские зайцы и голожаберные, other), `rarity` 1..5, форма, размер, среда, питание, факты, безопасность, как отпустить, `stats` (hp/attack/defense/speed 0..100).
 - `Catch` — находка: фото (копия в `Paths.document/catches/`), дата, пляж, координаты, прозвище, кто определил, уверенность.
 - Одна карточка на вид в альбоме; повторные находки повышают уровень (`levelFor(count)`).
-- `starterDex` (ru) + `starterEn` — офлайн-справочник для ручного выбора без ключа; показывать через `localizeSpecies`. Добавляя вид, давай реальные факты на всех языках.
+- **Справочник — `src/lib/dex/portugal.ts`**: 52 вида литорали Португалии (основной регион) с текстами ru/en/pt, зоной (`zone`), опасностью (`danger`), охраной (`protected`), эмодзи. Источники: путеводитель ZIBA Кашкайш, Univ. Coimbra (Буаркуш), UAlg, IPLeiria (Пениши), IPMA/DECO (укусы). Тест `src/lib/dex.test.ts` — уникальные ключи, все языки, ≥ 45 видов.
+- Требуют проверки биологом: pt-названия *Stramonita*, *Felimare cantabrica*, *Saccorhiza*, *Bifurcaria*, *Asterina*, *Palaemon*, *Lipophrys*, *Trivia*; *Rhizostoma pulmo* vs *R. luteum*; *Ligia oceanica* на юге (там скорее *L. italica*).
+- `localizeSpecies` / `speciesFromDex` — выверенные тексты на языке интерфейса. Claude получает список латинских имён справочника и, если находка совпала, карточка берётся из справочника, а не из генерации.
+- Альбом показывает ещё не найденные виды как закрытые карточки; задание дня — `questGroup`.
 - Старые сохранения с `nameRu` мигрируются в `migrateCatch` при загрузке.
 
 ## Claude (`src/lib/claude.ts`)
@@ -22,3 +25,8 @@ description: Коллекция морских жителей «как поке�
 
 ## Тон
 Промпты на английском, язык ответа — язык интерфейса. Тексты для детей 6–12 лет: коротко, весело, честно. Безопасность — серьёзно («жжётся», «колется», «охраняемый вид — только фото»). Всегда напоминаем отпускать животных.
+
+## Безопасность и закон
+- Пометка «ответ сгенерирован ИИ» (EU AI Act) — ключ `ai.label` в карточке результата и чате.
+- Опасные виды (*Physalia physalis* — caravela-portuguesa, *Echiichthys vipera* — peixe-aranha) прямо говорят «не трогать» и что делать (спасатель, тёплая вода ~40 °C).
+- Kids Category и передача фото в Anthropic — см. `docs/OTLIV-AUDIT.md`.
