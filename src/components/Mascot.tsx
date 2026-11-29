@@ -102,7 +102,7 @@ export function Mascot({ mood = 'idle', size = 120, growth = 0, accessibilityLab
           </G>
         ) : null}
         {mood === 'curious' ? (
-          <SvgText x={92} y={30} fontSize={24} fontWeight="900" fill="#0E7C86">
+          <SvgText x={92} y={30} fontSize={24} fontWeight="900" fill="#0B717A">
             ?
           </SvgText>
         ) : null}

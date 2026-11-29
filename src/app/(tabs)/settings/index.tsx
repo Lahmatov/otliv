@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, TextInput, View } from 'react-native';
 import { ParentalGate } from '../../../components/ParentalGate';
@@ -111,6 +112,7 @@ export default function SettingsScreen() {
       <Section title={t('settings.about')}>
         <Row title={t('settings.about.data')} value="Open-Meteo · CC BY 4.0" />
         <Row title={t('settings.version')} value={Constants.expoConfig?.version ?? '1.0.0'} />
+        {__DEV__ ? <Row title="Design system (dev)" chevron onPress={() => router.push('/design')} /> : null}
       </Section>
 
       <Txt variant="footnote" color={c.tertiaryLabel} style={{ textAlign: 'center' }}>

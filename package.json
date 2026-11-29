@@ -40,7 +40,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types src/lib/*.test.ts src/i18n/*.test.ts"
+    "test": "node --test --experimental-strip-types src/*.test.ts src/lib/*.test.ts src/i18n/*.test.ts",
+    "tokens": "node --experimental-strip-types scripts/export-tokens.ts"
   },
   "private": true
 }

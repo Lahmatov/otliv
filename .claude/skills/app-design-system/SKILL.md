@@ -9,7 +9,11 @@ description: Дизайн-система «Отлива» — тренды де�
 
 Обоснование и источники — `references/kids-trends-2026.md` (исследование трендов) и общий скил `mobile-app-ui-design` (принципы 60/30/10, сетка 8 pt, peak-end). При расхождении главнее этот скил: аудитория — дети 6–12.
 
-## Токены (`src/theme.ts`)
+## Токены (`src/tokens.ts` → `src/theme.ts`)
+- Три слоя, как в Carbon/Primer: `primitives` (шкалы, в экранах не использовать) → `semantic.light/dark` (через `useTheme()`) → компонентные (`buttonTokens`). Подробно — `references/open-design-systems-2026.md`.
+- `npm run tokens` → `design-tokens.json` (W3C DTCG) для Figma. Не править JSON руками.
+- `src/tokens.test.ts` проверяет контраст WCAG AA (текст ≥ 4.5, иконки ≥ 3) во всех темах и запрещает hex-цвета в `src/app`. Новый цвет → сначала токен, потом тест.
+- Витрина: `src/app/design.tsx` (Настройки → Design system, только dev).
 - `useTheme()` → палитры `light` (фон #F2FAFB, бирюзовый #0E7C86, коралл #FF6B5A, солнце #FFC93C, текст #0B2A3A) и `dark` «ночное море» (фон #08202B, поверхность #0F2F3D, акцент #4FD1C5). Никогда не хардкодь цвета.
 - Шрифт **Nunito** (кириллица + латиница с диакритикой для pt) — `fonts.semibold/bold/extrabold/black`. Начертание задаётся семейством, не `fontWeight` (иначе Android синтезирует жирный).
 - `type`: body 18, вторичный ≥ 15, заголовки 900, `hero` 56 для крупных чисел. Dynamic Type не отключаем.

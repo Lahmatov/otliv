@@ -44,7 +44,7 @@ export default function AlbumScreen() {
 
   return (
     <Screen>
-      <View style={[styles.header, { backgroundColor: c.dark ? '#2A2350' : '#EEE6FF' }, softShadow(c)]}>
+      <View style={[styles.header, { backgroundColor: c.heroAlbum }, softShadow(c)]}>
         <Mascot mood={catches.length ? 'happy' : 'idle'} size={96} growth={progress} />
         <View style={{ flex: 1, gap: spacing.s }}>
           <Txt variant="title2">{t('album.progress', { n: collectedDex, total: dex.length })}</Txt>

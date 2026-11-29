@@ -29,7 +29,7 @@ npm install
 npx expo start      # отсканируй QR в Expo Go (Android / iOS)
 ```
 
-Проверки: `npm run typecheck`, `npm test`.
+Проверки: `npm run typecheck`, `npm test` (в т. ч. контраст WCAG для всех цветов темы). Токены дизайна: `src/tokens.ts`, экспорт для Figma — `npm run tokens` → `design-tokens.json`; витрина компонентов — Настройки → Design system (dev).
 
 Сборка для сторов — EAS: `npx eas-cli@latest build -p android` / `-p ios`, затем `eas submit`.
 

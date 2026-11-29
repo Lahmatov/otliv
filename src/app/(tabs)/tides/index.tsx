@@ -91,7 +91,7 @@ export default function TidesScreen() {
   return (
     <Screen refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
       {/* Герой: состояние воды, Отик и обратный отсчёт */}
-      <View style={[styles.hero, { backgroundColor: c.dark ? '#0F3A47' : '#D9F3F5' }, softShadow(c)]}>
+      <View style={[styles.hero, { backgroundColor: c.heroTide }, softShadow(c)]}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ flex: 1, gap: spacing.s }}>
             <Mascot mood={mood} size={118} growth={collectedDex / Math.max(1, dex.length)} accessibilityLabel={t('mascot.a11y')} />
@@ -263,7 +263,7 @@ function Tile({ width, color, icon, title, onPress, children }: { width: number;
   const body = (
     <View style={[styles.tile, { width, backgroundColor: c.card }, softShadow(c)]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.s }}>
-        <View style={[styles.tileIcon, { backgroundColor: alpha(color.startsWith('#') ? color : '#0E7C86', 0.18) }]}>
+        <View style={[styles.tileIcon, { backgroundColor: alpha(color, 0.18) }]}>
           <Icon name={icon} size={18} color={color} />
         </View>
         <Txt variant="caption" color={c.secondaryLabel} style={{ flex: 1 }} numberOfLines={1}>

@@ -16,7 +16,8 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { radius, shade, spacing, spring, touch, type, useReducedMotion, useTheme, type Palette } from '../theme';
+import { radius, spacing, spring, touch, type, useReducedMotion, useTheme, type Palette } from '../theme';
+import { buttonTokens, primitives, type ButtonVariant } from '../tokens';
 
 type SymbolName = Extract<SymbolViewProps['name'], { ios?: unknown }>;
 export type IconName = { ios: SymbolName['ios']; android: SymbolName['android'] };
@@ -38,7 +39,7 @@ export function Txt({ variant = 'body', color, style, ...rest }: TextProps & { v
 export function softShadow(c: Palette): ViewStyle {
   return c.dark
     ? { borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(232,246,248,0.08)' }
-    : { shadowColor: '#0E7C86', shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 };
+    : { shadowColor: primitives.teal[600], shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 };
 }
 
 /** Экран со скроллом: учитывает прозрачный заголовок iOS (большой заголовок сворачивается при прокрутке). */
@@ -176,7 +177,6 @@ export function usePressSpring() {
   return { v, onPressIn: () => to(1), onPressOut: () => to(0) };
 }
 
-type ButtonVariant = 'filled' | 'coral' | 'sun' | 'tinted' | 'plain' | 'destructive';
 
 interface ButtonProps {
   title: string;
@@ -196,14 +196,7 @@ interface ButtonProps {
 export function Button({ title, onPress, variant = 'filled', icon, loading, disabled, compact, iconOnly, style, accessibilityHint }: ButtonProps) {
   const c = useTheme();
   const { v, onPressIn, onPressOut } = usePressSpring();
-  const fills: Record<ButtonVariant, { bg: string; fg: string; edge?: string }> = {
-    filled: { bg: c.tint, fg: c.onTint, edge: shade(c.tint, 0.3) },
-    coral: { bg: c.coral, fg: '#0B2A3A', edge: shade(c.coral, 0.25) },
-    sun: { bg: c.sun, fg: '#0B2A3A', edge: shade(c.sun, 0.25) },
-    tinted: { bg: c.tintSoft, fg: c.tint },
-    plain: { bg: 'transparent', fg: c.tint },
-    destructive: { bg: c.dark ? 'rgba(255,107,107,0.16)' : 'rgba(229,72,77,0.10)', fg: c.red },
-  };
+  const fills = buttonTokens(c);
   const f = fills[variant];
   const edge = f.edge ? (compact ? 3 : 4) : 0;
   const height = compact ? touch.min : touch.primary;

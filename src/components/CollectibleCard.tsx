@@ -3,7 +3,7 @@ import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-nativ
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useI18n } from '../i18n/useI18n';
 import { groupInfo, speciesEmoji, type Species } from '../lib/creatures';
-import { alpha, radius, rarityColors, spacing, useReducedMotion, useTheme } from '../theme';
+import { alpha, radius, rarityColor, rarityColors, spacing, useReducedMotion, useTheme } from '../theme';
 import { Txt } from './ui';
 
 interface Props {
@@ -61,7 +61,7 @@ export function CollectibleCard({ species, photoUri, nickname, level, count, siz
             <Txt variant="caption" color={c.secondaryLabel} numberOfLines={1}>
               {g.emoji} {t(`group.${species.group}`)}
             </Txt>
-            <Txt variant="caption" color={frame === rarityColors[1] ? c.secondaryLabel : frame} numberOfLines={1}>
+            <Txt variant="caption" color={rarityColor(species.rarity, c)} numberOfLines={1}>
               {'★'.repeat(species.rarity)} {t(`rarity.${species.rarity}`)}
             </Txt>
           </>

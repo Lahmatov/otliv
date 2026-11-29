@@ -34,6 +34,7 @@ function Root() {
       <StatusBar style={c.dark ? 'light' : 'dark'} />
       <Stack screenOptions={stackOptions(c)}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="design" options={{ title: 'Design system' }} />
         <Stack.Screen
           name="beaches"
           options={{
