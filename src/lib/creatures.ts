@@ -104,6 +104,15 @@ export interface Catch {
   nickname: string | null;
   /** Где сделано фото. */
   place?: Place;
+  /** Вырезанный «стикер» (PNG с прозрачным фоном и белой обводкой). */
+  stickerUri?: string | null;
+  /** 3D-скан формы (LiDAR на iPhone — usdz, ARCore Depth на Android — ply). */
+  model?: { uri: string; format: 'usdz' | 'ply'; previewUri: string | null } | null;
+  /** Размер, измеренный сканером (см) — точнее оценки по фото. */
+  sizeCmMeasured?: { x: number; y: number; z: number } | null;
+  /** Время последнего изменения (для синхронизации) и пути в облачном хранилище. */
+  updatedAt?: string;
+  remote?: { photoPath?: string | null; stickerPath?: string | null; modelPath?: string | null };
   identifiedBy: 'claude' | 'manual';
   confidence: number | null; // 0..1
 }

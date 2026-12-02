@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { radius, spacing, spring, touch, type, useReducedMotion, useTheme, type Palette } from '../theme';
 import { buttonTokens, primitives, type ButtonVariant } from '../tokens';
+import { playSound } from '../lib/sound';
 
 type SymbolName = Extract<SymbolViewProps['name'], { ios?: unknown }>;
 export type IconName = { ios: SymbolName['ios']; android: SymbolName['android'] };
@@ -213,6 +214,7 @@ export function Button({ title, onPress, variant = 'filled', icon, loading, disa
       onPressOut={onPressOut}
       onPress={() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        if (variant === 'filled' || variant === 'coral' || variant === 'sun') playSound('tap');
         onPress();
       }}
       hitSlop={compact ? 4 : 0}

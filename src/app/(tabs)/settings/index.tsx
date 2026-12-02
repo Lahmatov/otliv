@@ -1,7 +1,8 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, TextInput, View } from 'react-native';
+import { Alert, Linking, Switch, TextInput, View } from 'react-native';
+import { useAuth } from '../../../lib/auth';
 import { ParentalGate } from '../../../components/ParentalGate';
 import { Button, IconBadge, Row, Screen, Section, Txt } from '../../../components/ui';
 import { LANGS, type Lang, type LangPref } from '../../../i18n';
@@ -14,7 +15,8 @@ const BADGE_INSET = spacing.l + 30 + spacing.m;
 export default function SettingsScreen() {
   const c = useTheme();
   const { t } = useI18n();
-  const { apiKey, setApiKey, langPref, setLangPref, themePref, setThemePref } = useApp();
+  const { apiKey, setApiKey, langPref, setLangPref, themePref, setThemePref, soundOn, setSoundOn, setOnboarded } = useApp();
+  const auth = useAuth();
   const [draft, setDraft] = useState('');
 
   const masked = apiKey ? `${apiKey.slice(0, 10)}…${apiKey.slice(-4)}` : null;
@@ -41,6 +43,34 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
+      <Section title={t('account.title')} inset={BADGE_INSET}>
+        <Row
+          leading={<IconBadge name={{ ios: 'person.2.fill', android: 'family_restroom' }} color={auth.registered ? c.green : c.coral} />}
+          title={auth.registered ? (auth.profile?.childNickname ? t('account.explorer', { name: auth.profile.childNickname }) : t('account.title')) : t('welcome.signup')}
+          subtitle={auth.registered ? (auth.email ?? undefined) : auth.available ? t('account.required.body') : t('account.notConfigured')}
+          chevron
+          onPress={() => router.push('/account')}
+        />
+        {auth.registered ? <Row leading={<IconBadge name={{ ios: 'sparkles', android: 'auto_awesome' }} color={c.purple} />} title={t('settings.ai')} value={t('settings.ai.account')} /> : null}
+      </Section>
+
+      <Section inset={BADGE_INSET}>
+        <Row
+          leading={<IconBadge name={{ ios: 'speaker.wave.2.fill', android: 'volume_up' }} color={c.orange} />}
+          title={t('settings.sound')}
+          trailing={<Switch value={soundOn} onValueChange={(v) => setSoundOn(v)} trackColor={{ true: c.tint, false: c.fill }} accessibilityLabel={t('settings.sound')} />}
+        />
+        <Row
+          leading={<IconBadge name={{ ios: 'face.smiling', android: 'mood' }} color={c.tint} />}
+          title={t('settings.welcome')}
+          chevron
+          onPress={async () => {
+            await setOnboarded(false);
+            router.replace('/welcome');
+          }}
+        />
+      </Section>
+
       <Section title={t('settings.appearance')}>
         {themes.map((x) => (
           <Row key={x.id} title={x.label} checked={themePref === x.id} onPress={() => setThemePref(x.id)} />
@@ -53,7 +83,7 @@ export default function SettingsScreen() {
         ))}
       </Section>
 
-      <Section title={t('settings.key')} footer={t('settings.key.footer')} inset={BADGE_INSET}>
+      <Section title={auth.registered ? `${t('settings.key')} · ${t('settings.ai.own')}` : t('settings.key')} footer={t('settings.key.footer')} inset={BADGE_INSET}>
         <ParentalGate>
           {masked ? (
             <View>

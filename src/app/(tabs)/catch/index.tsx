@@ -13,6 +13,9 @@ import { beachText } from '../../../lib/beaches';
 import { ClaudeError, identifyCreature, type IdentifyOutput } from '../../../lib/claude';
 import { dex, groupInfo, placeHabitats, speciesFromDex, type CreatureGroup, type Place, type Species } from '../../../lib/creatures';
 import { newId, persistPhoto, useApp } from '../../../lib/store';
+import { playSound } from '../../../lib/sound';
+import { useAiTransport, useNeedsAccount } from '../../../lib/useAi';
+import { AccountRequired } from '../../../components/AccountRequired';
 import { alpha, radius, spacing, useTheme } from '../../../theme';
 
 const PLACES: { id: Place; emoji: string }[] = [
@@ -48,7 +51,9 @@ async function quietLocation(): Promise<{ lat: number; lon: number } | null> {
 export default function CatchScreen() {
   const c = useTheme();
   const { t, lang } = useI18n();
-  const { apiKey, beach, catches, addCatch } = useApp();
+  const { beach, catches, addCatch } = useApp();
+  const transport = useAiTransport();
+  const needsAccount = useNeedsAccount();
   const [shot, setShot] = useState<Shot | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<IdentifyOutput | null>(null);
@@ -78,7 +83,7 @@ export default function CatchScreen() {
   const errorText = (e: unknown) => (e instanceof ClaudeError ? t(`claude.${e.code}`, { s: e.status ?? '?' }) : t('claude.server', { s: '?' }));
 
   const identify = async (s: Shot) => {
-    if (!apiKey) {
+    if (!transport) {
       setManual(true);
       return;
     }
@@ -86,7 +91,7 @@ export default function CatchScreen() {
     setError(null);
     try {
       const loc = await quietLocation();
-      setResult(await identifyCreature({ apiKey, lang, place, base64Jpeg: s.base64, beachName, lat: loc?.lat ?? beach.lat, lon: loc?.lon ?? beach.lon }));
+      setResult(await identifyCreature({ transport, lang, place, base64Jpeg: s.base64, beachName, lat: loc?.lat ?? beach.lat, lon: loc?.lon ?? beach.lon }));
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -107,6 +112,7 @@ export default function CatchScreen() {
       const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.9 };
       const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
       if (res.canceled || !res.assets[0]) return;
+      if (fromCamera) playSound('shutter');
       setBusy(true);
       const s = await prepare(res.assets[0].uri);
       setBusy(false);
@@ -134,6 +140,8 @@ export default function CatchScreen() {
   const isNew = (key: string) => !catches.some((x) => x.speciesKey === key);
   const unsure = result ? result.confidence < 0.5 || !result.isAnimal : false;
 
+  if (needsAccount) return <AccountRequired />;
+
   return (
     <Screen>
       {!shot ? (
@@ -157,7 +165,7 @@ export default function CatchScreen() {
               </View>
             }
           />
-          {!apiKey ? (
+          {!transport ? (
             <View style={[styles.hint, { backgroundColor: c.cardInset }]}>
               <Icon name={{ ios: 'key.fill', android: 'key' }} size={18} color={c.secondaryLabel} />
               <Txt variant="footnote" color={c.secondaryLabel} style={{ flex: 1 }}>

@@ -8,6 +8,7 @@ import { useI18n } from '../../../i18n/useI18n';
 import { askAboutCreature, ClaudeError, MAX_QUESTION_LENGTH, type ChatTurn } from '../../../lib/claude';
 import { findDex, groupInfo, habitatInfo, levelFor, localizeSpecies, speciesHabitat } from '../../../lib/creatures';
 import { MAX_NICKNAME_LENGTH, useApp } from '../../../lib/store';
+import { useAiTransport } from '../../../lib/useAi';
 import { alpha, radius, rarityColor, spacing, type, useTheme } from '../../../theme';
 
 const dangerEmoji = { none: '✅', pinch: '🦀', prickly: '🌵', sting: '⚡', bite: '🦷', venomous: '☠️' } as const;
@@ -19,7 +20,8 @@ export default function CreatureScreen() {
   const c = useTheme();
   const { t, lang } = useI18n();
   const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
-  const { catches, apiKey, updateCatch, removeCatch } = useApp();
+  const { catches, updateCatch, removeCatch } = useApp();
+  const transport = useAiTransport();
   const item = catches.find((x) => x.id === id);
   const [nick, setNick] = useState(item?.nickname ?? '');
   const [chat, setChat] = useState<ChatTurn[]>([]);
@@ -45,13 +47,13 @@ export default function CreatureScreen() {
   const name = item.nickname || sp.name;
 
   const ask = async (q: string) => {
-    if (!apiKey || !q.trim() || asking || tired) return;
+    if (!transport || !q.trim() || asking || tired) return;
     setAsking(true);
     setQuestion('');
     const history = chat;
     setChat([...history, { role: 'user', text: q }]);
     try {
-      const answer = await askAboutCreature(apiKey, lang, sp, history, q);
+      const answer = await askAboutCreature(transport, lang, sp, history, q);
       setChat([...history, { role: 'user', text: q }, { role: 'assistant', text: answer ?? t('claude.chatRefusal') }]);
     } catch (e) {
       const msg = e instanceof ClaudeError ? t(`claude.${e.code}`, { s: e.status ?? '?' }) : t('claude.server', { s: '?' });
@@ -92,7 +94,7 @@ export default function CreatureScreen() {
         </Card>
       ) : null}
 
-      <CollectibleCard species={sp} photoUri={item.photoUri} nickname={item.nickname} level={level} count={same.length} size="large" />
+      <CollectibleCard species={sp} photoUri={item.photoUri} stickerUri={item.stickerUri} nickname={item.nickname} level={level} count={same.length} size="large" />
 
       <View style={{ gap: spacing.s }}>
         {item.nickname ? (
@@ -158,8 +160,8 @@ export default function CreatureScreen() {
         ))}
       </Section>
 
-      <Section title={t('creature.ask')} footer={apiKey ? t('ai.label') : undefined}>
-        {!apiKey ? (
+      <Section title={t('creature.ask')} footer={transport ? t('ai.label') : undefined}>
+        {!transport ? (
           <View style={{ padding: spacing.l, gap: spacing.m }}>
             <Txt color={c.secondaryLabel}>{t('creature.ask.noKey', { name: sp.name })}</Txt>
             <Button title={t('creature.ask.toSettings')} compact variant="tinted" onPress={() => router.navigate('/settings')} style={{ alignSelf: 'flex-start' }} />

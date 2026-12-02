@@ -6,8 +6,12 @@ import { Appearance } from 'react-native';
 import { isLang, type LangPref } from '../i18n';
 import { presetBeaches, type Beach } from './beaches';
 import { migrateCatch, type Catch } from './creatures';
+import type { Tombstone } from './syncMerge';
 
 const K_CATCHES = 'otliv.catches.v1';
+const K_TOMBSTONES = 'otliv.tombstones.v1';
+const K_ONBOARDED = 'otliv.onboarded.v1';
+const K_SOUND = 'otliv.sound.v1';
 const K_BEACH = 'otliv.beach.v1';
 const K_CUSTOM_BEACHES = 'otliv.customBeaches.v1';
 const K_API_KEY = 'otliv_anthropic_api_key';
@@ -53,6 +57,16 @@ interface AppState {
   addCatch: (c: Catch) => Promise<void>;
   updateCatch: (id: string, patch: Partial<Catch>) => Promise<void>;
   removeCatch: (id: string) => Promise<void>;
+  /** Удаления, ещё не отправленные в облако. */
+  tombstones: Tombstone[];
+  /** Результат синхронизации: новый список находок и оставшиеся надгробия. */
+  applySync: (next: Catch[], tombstones: Tombstone[]) => Promise<void>;
+  /** Растёт при каждом изменении коллекции — сигнал для фоновой синхронизации. */
+  revision: number;
+  onboarded: boolean;
+  setOnboarded: (v: boolean) => Promise<void>;
+  soundOn: boolean;
+  setSoundOn: (v: boolean) => Promise<void>;
   selectBeach: (b: Beach) => Promise<void>;
   addCustomBeach: (b: Beach) => Promise<void>;
   setApiKey: (key: string | null) => Promise<void>;
@@ -92,16 +106,26 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [apiKey, setApiKeyState] = useState<string | null>(null);
   const [langPref, setLangPrefState] = useState<LangPref>('system');
   const [themePref, setThemePrefState] = useState<ThemePref>('system');
+  const [tombstones, setTombstones] = useState<Tombstone[]>([]);
+  const [revision, setRevision] = useState(0);
+  const [onboarded, setOnboardedState] = useState(true);
+  const [soundOn, setSoundOnState] = useState(true);
 
   useEffect(() => {
     (async () => {
-      const [c, b, cb, lp, tp] = await Promise.all([
+      const [c, b, cb, lp, tp, tb, ob, so] = await Promise.all([
         readJson<Catch[]>(K_CATCHES, []),
         readJson<Beach | null>(K_BEACH, null),
         readJson<Beach[]>(K_CUSTOM_BEACHES, []),
         readJson<string>(K_LANG, 'system'),
         readJson<string>(K_THEME, 'system'),
+        readJson<Tombstone[]>(K_TOMBSTONES, []),
+        readJson<boolean>(K_ONBOARDED, false),
+        readJson<boolean>(K_SOUND, true),
       ]);
+      setTombstones(tb);
+      setOnboardedState(ob);
+      setSoundOnState(so);
       const lang: LangPref = lp === 'system' || isLang(lp) ? (lp as LangPref) : 'system';
       const theme: ThemePref = tp === 'light' || tp === 'dark' ? tp : 'system';
       setLangPrefState(lang);
@@ -121,9 +145,15 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     })();
   }, []);
 
-  const saveCatches = useCallback(async (next: Catch[]) => {
+  const saveCatches = useCallback(async (next: Catch[], bump = true) => {
     setCatches(next);
+    if (bump) setRevision((r) => r + 1);
     await AsyncStorage.setItem(K_CATCHES, JSON.stringify(next));
+  }, []);
+
+  const saveTombstones = useCallback(async (next: Tombstone[]) => {
+    setTombstones(next);
+    await AsyncStorage.setItem(K_TOMBSTONES, JSON.stringify(next));
   }, []);
 
   const value = useMemo<AppState>(
@@ -144,11 +174,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         applyTheme(p);
         await AsyncStorage.setItem(K_THEME, JSON.stringify(p));
       },
-      addCatch: (c) => saveCatches([c, ...catches]),
+      addCatch: (c) => saveCatches([{ ...c, updatedAt: new Date().toISOString() }, ...catches]),
       updateCatch: (id, patch) => {
         const safe = { ...patch };
         if (typeof safe.nickname === 'string') safe.nickname = safe.nickname.trim().slice(0, MAX_NICKNAME_LENGTH) || null;
-        return saveCatches(catches.map((x) => (x.id === id ? { ...x, ...safe } : x)));
+        return saveCatches(catches.map((x) => (x.id === id ? { ...x, ...safe, updatedAt: new Date().toISOString() } : x)));
       },
       removeCatch: async (id) => {
         const victim = catches.find((x) => x.id === id);
@@ -160,7 +190,24 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
             // фото уже нет — не страшно
           }
         }
+        await saveTombstones([...tombstones.filter((t) => t.id !== id), { id, deletedAt: new Date().toISOString() }]);
         await saveCatches(catches.filter((x) => x.id !== id));
+      },
+      tombstones,
+      applySync: async (next, tb) => {
+        await saveTombstones(tb);
+        await saveCatches(next, false);
+      },
+      revision,
+      onboarded,
+      setOnboarded: async (v) => {
+        setOnboardedState(v);
+        await AsyncStorage.setItem(K_ONBOARDED, JSON.stringify(v));
+      },
+      soundOn,
+      setSoundOn: async (v) => {
+        setSoundOnState(v);
+        await AsyncStorage.setItem(K_SOUND, JSON.stringify(v));
       },
       selectBeach: async (b) => {
         setBeach(b);
@@ -181,7 +228,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         setApiKeyState(trimmed);
       },
     }),
-    [ready, catches, beach, customBeaches, apiKey, langPref, themePref, saveCatches],
+    [ready, catches, beach, customBeaches, apiKey, langPref, themePref, saveCatches, saveTombstones, tombstones, revision, onboarded, soundOn],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

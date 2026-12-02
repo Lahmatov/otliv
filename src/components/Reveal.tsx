@@ -4,6 +4,7 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-n
 import Svg, { Circle } from 'react-native-svg';
 import { useI18n } from '../i18n/useI18n';
 import { alpha, radius, rarityColors, spacing, useReducedMotion, useTheme, type Rarity } from '../theme';
+import { playReveal } from '../lib/sound';
 import { Mascot } from './Mascot';
 import { Txt } from './ui';
 
@@ -51,6 +52,7 @@ export function CardReveal({ rarity, children }: { rarity: Rarity; children: Rea
     if (open) return;
     setOpen(true);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    playReveal(rarity);
     Animated.timing(flip, { toValue: 1, duration: 500, easing: Easing.out(Easing.back(1.2)), useNativeDriver: native }).start(() => {
       Animated.timing(burst, { toValue: 1, duration: 500 + rarity * 250, easing: Easing.out(Easing.quad), useNativeDriver: native }).start();
     });

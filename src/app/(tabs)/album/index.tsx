@@ -7,6 +7,8 @@ import { Button, Chip, EmptyState, Screen, Txt, softShadow } from '../../../comp
 import { useI18n } from '../../../i18n/useI18n';
 import { ALL_HABITATS, dex, dexKey, habitatInfo, levelFor, localizeSpecies, speciesFromDex, speciesHabitat, type Catch, type Habitat } from '../../../lib/creatures';
 import { useApp } from '../../../lib/store';
+import { useNeedsAccount } from '../../../lib/useAi';
+import { AccountRequired } from '../../../components/AccountRequired';
 import { radius, spacing, useTheme } from '../../../theme';
 
 type Filter = 'all' | Habitat;
@@ -41,6 +43,9 @@ export default function AlbumScreen() {
   const colW = (Math.min(width, 700) - spacing.l * 2 - spacing.m) / 2;
   const lockW = (Math.min(width, 700) - spacing.l * 2 - spacing.m * 2) / 3;
   const progress = collectedDex / Math.max(1, dex.length);
+  const needsAccount = useNeedsAccount();
+
+  if (needsAccount) return <AccountRequired />;
 
   return (
     <Screen>
@@ -81,7 +86,7 @@ export default function AlbumScreen() {
               accessibilityLabel={item.nickname || localizeSpecies(item.species, lang).name}
               style={({ pressed }) => [{ width: colW }, pressed && { transform: [{ scale: 0.97 }] }]}
             >
-              <CollectibleCard species={localizeSpecies(item.species, lang)} photoUri={item.photoUri} nickname={item.nickname} level={levelFor(count)} count={count} />
+              <CollectibleCard species={localizeSpecies(item.species, lang)} photoUri={item.photoUri} stickerUri={item.stickerUri} nickname={item.nickname} level={levelFor(count)} count={count} />
             </Pressable>
           ))}
         </View>

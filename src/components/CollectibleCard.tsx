@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { acquireTilt, tiltAvailable } from '../lib/tilt';
 import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useI18n } from '../i18n/useI18n';
@@ -9,6 +10,8 @@ import { Txt } from './ui';
 interface Props {
   species: Species;
   photoUri?: string | null;
+  /** Вырезанный стикер (PNG с прозрачным фоном) — показывается вместо фото. */
+  stickerUri?: string | null;
   nickname?: string | null;
   level?: number;
   count?: number;
@@ -20,7 +23,7 @@ interface Props {
  * Коллекционная карточка в духе карточных игр: рамка цвета редкости + звёзды + слово
  * (не только цветом), голографический блик от «Редкого» и выше (выключается при «Уменьшить движение»).
  */
-export function CollectibleCard({ species, photoUri, nickname, level, count, size = 'grid', locked }: Props) {
+export function CollectibleCard({ species, photoUri, stickerUri, nickname, level, count, size = 'grid', locked }: Props) {
   const c = useTheme();
   const { t } = useI18n();
   const g = groupInfo[species.group];
@@ -31,7 +34,9 @@ export function CollectibleCard({ species, photoUri, nickname, level, count, siz
   return (
     <View style={[styles.card, { borderColor: frame, backgroundColor: c.card, borderRadius: large ? radius.xl : radius.l, borderWidth: large ? 6 : 4 }]}>
       <View style={[styles.art, { backgroundColor: alpha(locked ? '#8E8E93' : g.color, c.dark ? 0.3 : 0.18), borderRadius: large ? radius.l : radius.m }]}>
-        {photoUri && !locked ? (
+        {stickerUri && !locked ? (
+          <Image source={{ uri: stickerUri }} style={{ width: '86%', height: '86%' }} resizeMode="contain" accessibilityIgnoresInvertColors />
+        ) : photoUri && !locked ? (
           <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
         ) : (
           <Txt style={{ fontSize: large ? 120 : 60, lineHeight: large ? 140 : 72, opacity: locked ? 0.22 : 1 }}>{speciesEmoji(species)}</Txt>
@@ -75,20 +80,33 @@ export function CollectibleCard({ species, photoUri, nickname, level, count, siz
 function HoloSheen() {
   const reduced = useReducedMotion();
   const x = useRef(new Animated.Value(0)).current;
+  const [tilt, setTilt] = useState<Animated.Value | null>(null);
   useEffect(() => {
     if (reduced) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.delay(1800),
-        Animated.timing(x, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
-        Animated.timing(x, { toValue: 0, duration: 0, useNativeDriver: Platform.OS !== 'web' }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
+    // Есть датчик — блик следует за наклоном телефона; нет — редкий проезд по таймеру.
+    const t = acquireTilt();
+    let loop: Animated.CompositeAnimation | null = null;
+    const check = setTimeout(() => {
+      if (tiltAvailable()) setTilt(t.tilt);
+      else {
+        loop = Animated.loop(
+          Animated.sequence([
+            Animated.delay(1800),
+            Animated.timing(x, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
+            Animated.timing(x, { toValue: 0, duration: 0, useNativeDriver: Platform.OS !== 'web' }),
+          ]),
+        );
+        loop.start();
+      }
+    }, 300);
+    return () => {
+      clearTimeout(check);
+      loop?.stop();
+      t.release();
+    };
   }, [reduced, x]);
   if (reduced) return null;
-  const translateX = x.interpolate({ inputRange: [0, 1], outputRange: [-220, 260] });
+  const translateX = tilt ? tilt.interpolate({ inputRange: [-1, 1], outputRange: [-220, 260] }) : x.interpolate({ inputRange: [0, 1], outputRange: [-220, 260] });
   return (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ translateX }, { rotate: '20deg' }] }]}>
       <Svg width={120} height="140%" style={{ marginTop: -40 }}>
