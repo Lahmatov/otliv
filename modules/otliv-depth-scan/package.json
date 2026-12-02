@@ -1,0 +1,8 @@
+{
+  "name": "otliv-depth-scan",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Expo module: LiDAR (ARKit scene mesh) / ARCore Depth shape scan for Otliv.",
+  "main": "index.ts",
+  "license": "UNLICENSED"
+}
