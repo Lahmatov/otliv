@@ -1,0 +1,6 @@
+{
+  "CFBundleDisplayName": "Otliv",
+  "NSCameraUsageDescription": "The camera is used to photograph sea creatures for your album.",
+  "NSPhotoLibraryUsageDescription": "Photo access lets you add a find from your library.",
+  "NSLocationWhenInUseUsageDescription": "Your location is used to find the nearest beach and mark where you found a creature."
+}
