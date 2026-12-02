@@ -37,3 +37,16 @@ GDPR (ребёнок < 13–16 лет — согласие родителя), EU
 - **Демо-доступ для ревьюеров** — вход по коду на почту ревьюер не пройдёт; они могут войти через Apple, плюс описать тестовый аккаунт в Review Notes (`.app-review-readiness.json`). **TODO** перед подачей.
 - **Ярлыки приватности обновить**: связано с пользователем — почта, идентификатор, фото и грубое место находок, прозвище ребёнка; трекинга нет. Манифест `ios.privacyManifests` обновлён (см. app.json).
 - **Ключ Anthropic** больше не нужен на устройстве (основной путь — сервер). Свой ключ остаётся опцией для взрослых.
+
+## Скан после нативных модулей (2026-12-02)
+Сканер начал видеть Android-код модулей (`modules/*/android`). Разбор:
+| Находка | Вывод |
+|---|---|
+| CRITICAL `GOOGLE-PERM-BACKGROUND-LOCATION` (app.json) | Ложное: строка была в списке **запрещённых** разрешений. Убрали запись — `expo-location` не добавляет фоновую геолокацию без явного включения (проверено `expo config --type introspect`). |
+| CRITICAL `GOOGLE-PLAY-BILLING` (src/lib/dex) | Ложное: «Striped red mullet» → «stripe». Справочник — только тексты; исключён из скана в `scripts/store-audit.sh`. |
+| HIGH `GOOGLE-PAYMENTS-DONATION-LINK` (package-lock.json) | Ложное: поле `funding` пакета babel. Исключено из скана. |
+| HIGH `ANDROID-R8-OPTIMIZATION-MISSING` | Исправлено: `expo-build-properties` → `enableMinifyInReleaseBuilds`, `enableShrinkResourcesInReleaseBuilds`. Сканер этого не видит (Gradle генерируется при prebuild). Проверить релизную сборку на устройстве: R8 не должен вырезать классы модулей. |
+| HIGH `GOOGLE-MISSING-PRIVACY-POLICY` | Настоящее TODO: опубликовать политику и указать URL в Play Console / App Store Connect. |
+| HIGH `ANDROID-RUNTIME-PERMISSIONS` (DepthScanActivity) | Проверено: разрешение камеры запрашивается в момент сканирования, отказ обрабатывается (`ERR_CAMERA_PERMISSION` → понятное сообщение в приложении). |
+| MEDIUM `ANDROID-RESTORE-CREDENTIALS-REQUIRED` | TODO к апрелю 2027: Restore Credentials (Credential Manager) для переноса входа на новый телефон. |
+| MEDIUM `GOOGLE-12-TESTER-RULE` | Процесс: для нового личного аккаунта Play — закрытое тестирование 12 тестеров 14 дней. |

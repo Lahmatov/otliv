@@ -6,5 +6,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GUARD="$ROOT/.claude/skills/app-store-compliance/agent-os/hooks/app-store-compliance-guard.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-tar -C "$ROOT" --exclude=./.claude --exclude=./node_modules --exclude=./.git --exclude=./.expo --exclude=./dist -cf - . | tar -C "$TMP" -xf -
+# Также не сканируем чистые данные без кода (ложные срабатывания, см. docs/OTLIV-AUDIT.md):
+#  - src/lib/dex/*  — тексты о животных («Striped red mullet» сканер принимает за платёжный сервис Stripe);
+#  - package-lock.json — поле funding (opencollective) сканер принимает за ссылку на пожертвования.
+tar -C "$ROOT" --exclude=./.claude --exclude=./node_modules --exclude=./.git --exclude=./.expo --exclude=./dist \
+  --exclude=./src/lib/dex --exclude=./package-lock.json --exclude=./supabase/functions/_shared/known-species.json -cf - . | tar -C "$TMP" -xf -
 bash "$GUARD" "$TMP" "$@" | sed "s#$TMP#.#g"
