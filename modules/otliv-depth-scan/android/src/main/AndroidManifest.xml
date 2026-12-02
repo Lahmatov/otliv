@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.CAMERA" />
+
+  <!-- AR is optional: do not filter the app out of Play for devices without a camera / ARCore. -->
+  <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
+  <uses-feature android:glEsVersion="0x00020000" android:required="false" />
+
+  <application>
+    <!-- "optional" = AR Optional app: ARCore is installed on demand, never required. -->
+    <meta-data android:name="com.google.ar.core" android:value="optional" />
+
+    <activity
+      android:name="expo.modules.otlivdepthscan.DepthScanActivity"
+      android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+      android:exported="false"
+      android:screenOrientation="portrait"
+      android:theme="@android:style/Theme.Black.NoTitleBar" />
+  </application>
+</manifest>

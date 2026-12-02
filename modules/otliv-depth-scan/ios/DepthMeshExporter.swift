@@ -1,7 +1,9 @@
 import ARKit
 import CoreImage
 import Foundation
+import Metal
 import ModelIO
+import simd
 
 struct DepthScanResultPayload {
   let modelUrl: URL
@@ -339,7 +341,7 @@ enum DepthMeshExporter {
       }
     }
     for face in 0..<faceCount {
-      data.append(3)
+      data.append(UInt8(3))
       for k in 0..<3 {
         var le = indices[face * 3 + k].littleEndian
         withUnsafeBytes(of: &le) { data.append(contentsOf: $0) }

@@ -1,0 +1,9 @@
+{
+  "platforms": ["android", "apple"],
+  "apple": {
+    "modules": ["OtlivVisionModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.otlivvision.OtlivVisionModule"]
+  }
+}

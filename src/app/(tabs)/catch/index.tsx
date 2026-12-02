@@ -12,7 +12,8 @@ import { useI18n } from '../../../i18n/useI18n';
 import { beachText } from '../../../lib/beaches';
 import { ClaudeError, identifyCreature, type IdentifyOutput } from '../../../lib/claude';
 import { dex, groupInfo, placeHabitats, speciesFromDex, type CreatureGroup, type Place, type Species } from '../../../lib/creatures';
-import { newId, persistPhoto, useApp } from '../../../lib/store';
+import { newId, persistFile, persistPhoto, useApp } from '../../../lib/store';
+import { cutoutSubject, isCutoutSupported } from '../../../../modules/otliv-vision';
 import { playSound } from '../../../lib/sound';
 import { useAiTransport, useNeedsAccount } from '../../../lib/useAi';
 import { AccountRequired } from '../../../components/AccountRequired';
@@ -28,6 +29,8 @@ const PLACES: { id: Place; emoji: string }[] = [
 interface Shot {
   uri: string; // уменьшенная копия во временной папке
   base64: string;
+  /** Вырезанный стикер (если устройство умеет). */
+  stickerUri?: string | null;
 }
 
 /** Уменьшаем фото до 1280px и перекодируем в JPEG: быстрее отправка, меньше токенов, без EXIF/GPS. */
@@ -121,6 +124,12 @@ export default function CatchScreen() {
         return;
       }
       setShot(s);
+      // Стикер вырезаем параллельно с распознаванием — это не блокирует результат.
+      if (isCutoutSupported()) {
+        cutoutSubject(s.uri)
+          .then((sticker) => sticker && setShot((cur) => (cur && cur.uri === s.uri ? { ...cur, stickerUri: sticker } : cur)))
+          .catch(() => {});
+      }
       await identify(s);
     } catch {
       setBusy(false);
@@ -132,7 +141,8 @@ export default function CatchScreen() {
     const id = newId();
     const loc = await quietLocation();
     const photoUri = shot ? persistPhoto(shot.uri, id) : null;
-    await addCatch({ id, speciesKey: species.key, species, place, photoUri, caughtAt: new Date().toISOString(), beachName: place === 'beach' ? beachName : null, lat: loc?.lat ?? null, lon: loc?.lon ?? null, nickname: null, identifiedBy: by, confidence });
+    const stickerUri = shot?.stickerUri ? persistFile(shot.stickerUri, `${id}_sticker.png`) : null;
+    await addCatch({ id, speciesKey: species.key, species, place, photoUri, stickerUri, caughtAt: new Date().toISOString(), beachName: place === 'beach' ? beachName : null, lat: loc?.lat ?? null, lon: loc?.lon ?? null, nickname: null, identifiedBy: by, confidence });
     reset();
     router.navigate({ pathname: '/album/[id]', params: { id, fresh: '1' } });
   };
@@ -203,7 +213,7 @@ export default function CatchScreen() {
       {result && !manual ? (
         <View style={{ gap: spacing.l }}>
           <CardReveal rarity={result.species.rarity}>
-            <CollectibleCard species={result.species} photoUri={shot?.uri} size="large" />
+            <CollectibleCard species={result.species} photoUri={shot?.uri} stickerUri={shot?.stickerUri} size="large" />
           </CardReveal>
           <Card style={{ gap: spacing.m }}>
             <View style={{ flexDirection: 'row', gap: spacing.m, alignItems: 'center' }}>

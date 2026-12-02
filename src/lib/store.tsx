@@ -91,8 +91,13 @@ function photosDir(): Directory {
 
 /** Копирует фото из временной папки камеры в постоянную папку приложения. */
 export function persistPhoto(tmpUri: string, id: string): string {
+  return persistFile(tmpUri, `${id}.jpg`);
+}
+
+/** Копирует временный файл (стикер, 3D-модель, превью скана) в постоянную папку приложения. */
+export function persistFile(tmpUri: string, name: string): string {
   const src = new File(tmpUri);
-  const dest = new File(photosDir(), `${id}.jpg`);
+  const dest = new File(photosDir(), name);
   if (dest.exists) dest.delete();
   src.copy(dest);
   return dest.uri;

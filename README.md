@@ -45,6 +45,14 @@ npx expo start      # отсканируй QR в Expo Go (Android / iOS)
 
 Пока форма описывается по фото. Объёмный скан через LiDAR (iPhone Pro) и ARCore Depth (Android) требует собственного нативного модуля — план в `.claude/skills/lidar-shape-scan/SKILL.md`.
 
+
+## Регистрация, облако и нативные функции (декабрь 2026)
+- **Аккаунт семьи** (Apple / Google / код на почту, согласие родителя, прозвище ребёнка) → коллекция в облаке Supabase (ЕС) и распознавание через сервер Отлива. Приливы работают без входа. Сервер — `supabase/`, инструкция — `docs/BACKEND.md`.
+- **Знакомство с Отиком** при первом запуске, **тихие звуки** (выключатель в Настройках), **голография по наклону** телефона.
+- **«Стикер» из фото** — животное вырезается с белой обводкой (iOS 17+ Vision, Android ML Kit) — модуль `modules/otliv-vision`.
+- **3D-скан формы и размера** — LiDAR на iPhone Pro (USDZ, просмотр в QuickLook) и ARCore Depth на Android (облако точек) — модуль `modules/otliv-depth-scan`, план и реализация — скил `lidar-shape-scan`.
+- Нативные модули требуют development-сборки (Expo Go не подойдёт): `docs/BUILD.md`, профили — `eas.json`.
+
 ## Скилы для Claude Code
 
 В `.claude/skills/`:

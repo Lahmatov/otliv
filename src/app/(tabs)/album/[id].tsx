@@ -7,9 +7,12 @@ import { Button, Card, Chip, Icon, Row, Screen, Section, StatBar, Txt } from '..
 import { useI18n } from '../../../i18n/useI18n';
 import { askAboutCreature, ClaudeError, MAX_QUESTION_LENGTH, type ChatTurn } from '../../../lib/claude';
 import { findDex, groupInfo, habitatInfo, levelFor, localizeSpecies, speciesHabitat } from '../../../lib/creatures';
-import { MAX_NICKNAME_LENGTH, useApp } from '../../../lib/store';
+import { MAX_NICKNAME_LENGTH, persistFile, useApp } from '../../../lib/store';
+import { isSupported as isScanSupported, preview as previewModel, scan } from '../../../../modules/otliv-depth-scan';
 import { useAiTransport } from '../../../lib/useAi';
 import { alpha, radius, rarityColor, spacing, type, useTheme } from '../../../theme';
+
+const scanSupported = isScanSupported();
 
 const dangerEmoji = { none: '✅', pinch: '🦀', prickly: '🌵', sting: '⚡', bite: '🦷', venomous: '☠️' } as const;
 
@@ -27,6 +30,7 @@ export default function CreatureScreen() {
   const [chat, setChat] = useState<ChatTurn[]>([]);
   const [question, setQuestion] = useState('');
   const [asking, setAsking] = useState(false);
+  const [scanning, setScanning] = useState(false);
 
   if (!item) {
     return (
@@ -60,6 +64,21 @@ export default function CreatureScreen() {
       setChat([...history, { role: 'user', text: q }, { role: 'assistant', text: `⚠️ ${msg}` }]);
     } finally {
       setAsking(false);
+    }
+  };
+
+  const runScan = async () => {
+    setScanning(true);
+    try {
+      const res = await scan({ title: t('scan.title'), hint: t('scan.hint'), doneLabel: t('scan.done'), cancelLabel: t('common.cancel') });
+      if (!res) return;
+      const modelUri = persistFile(res.modelUri, `${item.id}.${res.format}`);
+      const previewUri = res.previewUri ? persistFile(res.previewUri, `${item.id}_scan.png`) : null;
+      await updateCatch(item.id, { model: { uri: modelUri, format: res.format, previewUri }, sizeCmMeasured: res.sizeCm, remote: { ...item.remote, modelPath: null } });
+    } catch {
+      Alert.alert(t('scan.failed'));
+    } finally {
+      setScanning(false);
     }
   };
 
@@ -215,10 +234,24 @@ export default function CreatureScreen() {
       </Section>
 
       <Section title={t('creature.lidar')}>
-        <Row
-          leading={<Icon name={{ ios: 'cube.transparent', android: 'view_in_ar' }} color={c.purple} />}
-          title={Platform.OS === 'ios' ? t('creature.lidar.ios') : t('creature.lidar.android')}
-        />
+        <View style={{ padding: spacing.l, gap: spacing.m }}>
+          {item.model?.previewUri ? <Image source={{ uri: item.model.previewUri }} style={{ width: '100%', aspectRatio: 1.3, borderRadius: radius.m }} accessibilityIgnoresInvertColors /> : null}
+          {item.sizeCmMeasured ? (
+            <Txt variant="headline">
+              📏 {t('scan.size', { x: item.sizeCmMeasured.x.toFixed(1), y: item.sizeCmMeasured.y.toFixed(1), z: item.sizeCmMeasured.z.toFixed(1) })}
+            </Txt>
+          ) : null}
+          {item.model && item.model.format === 'usdz' ? (
+            <Button title={t('scan.view')} variant="tinted" compact icon={{ ios: 'arkit', android: 'view_in_ar' }} onPress={() => previewModel(item.model!.uri).catch(() => {})} />
+          ) : null}
+          {scanSupported ? (
+            <Button title={t('scan.button')} variant="sun" icon={{ ios: 'cube.transparent', android: 'view_in_ar' }} loading={scanning} onPress={runScan} />
+          ) : (
+            <Txt variant="callout" color={c.secondaryLabel}>
+              {t('scan.unsupported')}
+            </Txt>
+          )}
+        </View>
       </Section>
 
       <Section title={t('creature.sightings')}>
