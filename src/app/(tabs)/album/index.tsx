@@ -3,13 +3,13 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { CollectibleCard } from '../../../components/CollectibleCard';
 import { Mascot } from '../../../components/Mascot';
-import { Button, Chip, EmptyState, Screen, Txt, softShadow } from '../../../components/ui';
+import { Button, Chip, EmptyState, Screen, Tape, Txt, softShadow } from '../../../components/ui';
 import { useI18n } from '../../../i18n/useI18n';
 import { ALL_HABITATS, dex, dexKey, habitatInfo, levelFor, localizeSpecies, speciesFromDex, speciesHabitat, type Catch, type Habitat } from '../../../lib/creatures';
 import { useApp } from '../../../lib/store';
 import { useNeedsAccount } from '../../../lib/useAi';
 import { AccountRequired } from '../../../components/AccountRequired';
-import { radius, spacing, useTheme } from '../../../theme';
+import { spacing, useTheme } from '../../../theme';
 
 type Filter = 'all' | Habitat;
 const LOCKED_PREVIEW = 18;
@@ -49,12 +49,13 @@ export default function AlbumScreen() {
 
   return (
     <Screen>
-      <View style={[styles.header, { backgroundColor: c.heroAlbum }, softShadow(c)]}>
+      <View style={[styles.header, { backgroundColor: c.heroAlbum }, softShadow(c, 5)]}>
+        <Tape width={88} rotate={5} style={{ top: -11, right: 28 }} />
         <Mascot mood={catches.length ? 'happy' : 'idle'} size={96} growth={progress} />
         <View style={{ flex: 1, gap: spacing.s }}>
           <Txt variant="title2">{t('album.progress', { n: collectedDex, total: dex.length })}</Txt>
-          <View style={[styles.bar, { backgroundColor: c.fill }]}>
-            <View style={{ height: '100%', width: `${Math.max(3, progress * 100)}%`, backgroundColor: c.purple, borderRadius: 8 }} />
+          <View style={[styles.bar, { backgroundColor: c.card, borderColor: c.ink }]}>
+            <View style={{ height: '100%', width: `${Math.max(3, progress * 100)}%`, backgroundColor: c.purple, borderRightWidth: 1.5, borderColor: c.ink }} />
           </View>
           <Txt variant="footnote" color={c.secondaryLabel}>
             {t('album.finds')}: {catches.length} · {t('album.rare')}: {species.filter((s) => s.item.species.rarity >= 4).length}
@@ -114,7 +115,7 @@ export default function AlbumScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.m, padding: spacing.l, borderRadius: radius.xl },
-  bar: { height: 16, borderRadius: 8, overflow: 'hidden' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.m, padding: spacing.l, borderTopLeftRadius: 10, borderTopRightRadius: 18, borderBottomRightRadius: 8, borderBottomLeftRadius: 20 },
+  bar: { height: 16, borderRadius: 4, borderWidth: 1.5, overflow: 'hidden' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.m },
 });

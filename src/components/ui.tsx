@@ -1,9 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { Children, Fragment, useRef, type ReactNode } from 'react';
+import { Children, Fragment, type ReactNode } from 'react';
 import {
   ActivityIndicator,
-  Animated,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -16,8 +16,9 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { radius, spacing, spring, touch, type, useReducedMotion, useTheme, type Palette } from '../theme';
-import { buttonTokens, primitives, type ButtonVariant } from '../tokens';
+import Svg, { Path } from 'react-native-svg';
+import { cutCorners, ink, radius, spacing, touch, type, useReducedMotion, useTheme, type Palette } from '../theme';
+import { buttonTokens, type ButtonVariant } from '../tokens';
 import { playSound } from '../lib/sound';
 
 type SymbolName = Extract<SymbolViewProps['name'], { ios?: unknown }>;
@@ -36,53 +37,134 @@ export function Txt({ variant = 'body', color, style, ...rest }: TextProps & { v
   return <Text {...rest} style={[type[variant] as TextStyle, { color: color ?? c.label }, style]} />;
 }
 
-/** Мягкая цветная тень (не серая) — по гайду mobile-app-ui-design. */
-export function softShadow(c: Palette): ViewStyle {
-  return c.dark
-    ? { borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(232,246,248,0.08)' }
-    : { shadowColor: primitives.teal[600], shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 };
+/**
+ * «Печать чернилами»: контур + плотная тень со смещением вправо-вниз, как у вырезанной и наклеенной бумаги.
+ * Тень сделана толстыми правой и нижней границами — одинаково на iOS, Android и в вебе, без размытых теней.
+ * (Имя softShadow сохранено для совместимости экранов.)
+ */
+export function softShadow(c: Palette, offset: number = ink.offset): ViewStyle {
+  return { borderColor: c.ink, borderWidth: ink.line, borderRightWidth: offset, borderBottomWidth: offset };
 }
+export const inked = softShadow;
 
-/** Экран со скроллом: учитывает прозрачный заголовок iOS (большой заголовок сворачивается при прокрутке). */
-export function Screen({ children, contentStyle, ...rest }: ScrollViewProps & { children: ReactNode; contentStyle?: StyleProp<ViewStyle> }) {
+const PAPER = { light: require('../../assets/textures/paper-light.png'), dark: require('../../assets/textures/paper-dark.png') };
+
+/** Фактура бумаги поверх фона (тайл 256 px, повторяется). */
+export function Paper({ style }: { style?: StyleProp<ViewStyle> }) {
   const c = useTheme();
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      style={{ flex: 1, backgroundColor: c.bg }}
-      contentContainerStyle={[{ padding: spacing.l, paddingBottom: spacing.xxl * 3, gap: spacing.xl }, contentStyle]}
-      {...rest}
-    >
-      {children}
-    </ScrollView>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
+      <Image source={c.dark ? PAPER.dark : PAPER.light} resizeMode="repeat" style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
+    </View>
   );
 }
 
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+/** Экран со скроллом на «бумаге»: учитывает прозрачный заголовок iOS (большой заголовок сворачивается при прокрутке). */
+export function Screen({ children, contentStyle, ...rest }: ScrollViewProps & { children: ReactNode; contentStyle?: StyleProp<ViewStyle> }) {
   const c = useTheme();
-  return <View style={[{ backgroundColor: c.card, borderRadius: radius.l, padding: spacing.l }, softShadow(c), style]}>{children}</View>;
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Paper />
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        style={{ flex: 1 }}
+        contentContainerStyle={[{ padding: spacing.l, paddingBottom: spacing.xxl * 3, gap: spacing.xl }, contentStyle]}
+        {...rest}
+      >
+        {children}
+      </ScrollView>
+    </View>
+  );
 }
 
-/** Секция: игривый заголовок + скруглённая карточка со строками. */
+export function Card({ children, style, tape }: { children: ReactNode; style?: StyleProp<ViewStyle>; tape?: boolean }) {
+  const c = useTheme();
+  return (
+    <View style={[{ backgroundColor: c.card, padding: spacing.l }, cutCorners, softShadow(c), style]}>
+      {tape ? <Tape style={{ top: -12, alignSelf: 'center' }} /> : null}
+      {children}
+    </View>
+  );
+}
+
+/** Полоска малярного скотча с рваными краями — «приклеено в дневник». */
+export function Tape({ width = 84, rotate = -4, style }: { width?: number; rotate?: number; style?: StyleProp<ViewStyle> }) {
+  const c = useTheme();
+  const h = 22;
+  // Зубчатые торцы, как у оторванного руками скотча.
+  const teeth = (x: number, dir: 1 | -1) => Array.from({ length: 5 }, (_, i) => `L${x + dir * (i % 2 ? 3 : 0)} ${((i + 1) * h) / 5}`).join(' ');
+  const d = `M0 0 H${width} ${teeth(width, -1)} H0 ${teeth(0, 1).replace(/L(\S+) (\S+)/g, (_m, x, y) => `L${x} ${h - Number(y)}`)} Z`;
+  return (
+    <View pointerEvents="none" style={[{ position: 'absolute', zIndex: 2, transform: [{ rotate: `${rotate}deg` }] }, style]}>
+      <Svg width={width} height={h}>
+        <Path d={d} fill={c.tape} />
+      </Svg>
+    </View>
+  );
+}
+
+/** Штамп: рамка чернилами, капс, лёгкий наклон и неровная заливка — как резиновая печать. */
+export function Stamp({ label, color, rotate = -6, round, style }: { label: string; color?: string; rotate?: number; round?: boolean; style?: StyleProp<ViewStyle> }) {
+  const c = useTheme();
+  const col = color ?? c.red;
+  return (
+    <View
+      style={[
+        {
+          borderWidth: 2,
+          borderColor: col,
+          borderRadius: round ? 999 : 4,
+          paddingHorizontal: round ? 10 : 8,
+          paddingVertical: round ? 8 : 2,
+          alignSelf: 'flex-start',
+          transform: [{ rotate: `${rotate}deg` }],
+          opacity: 0.92,
+        },
+        style,
+      ]}
+    >
+      <Txt variant="caption" color={col} style={{ letterSpacing: 1.2, textTransform: 'uppercase', textAlign: 'center' }}>
+        {label}
+      </Txt>
+    </View>
+  );
+}
+
+/** Подчёркивание «от руки» под заголовком. */
+export function Squiggle({ width = 64, color }: { width?: number; color?: string }) {
+  const c = useTheme();
+  const seg = width / 4;
+  const d = `M2 6 q${seg / 2} -5 ${seg} 0 t${seg} 0 t${seg} 0 t${seg - 4} 0`;
+  return (
+    <Svg width={width} height={10} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Path d={d} stroke={color ?? c.coral} strokeWidth={3} fill="none" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+/** Секция: заголовок антиквой с рукописным подчёркиванием + лист бумаги со строками. */
 export function Section({ title, footer, children, inset = spacing.l, icon }: { title?: string; footer?: string; children: ReactNode; inset?: number; icon?: IconName }) {
   const c = useTheme();
   const items = Children.toArray(children).filter(Boolean);
   return (
     <View>
       {title ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.s, marginHorizontal: spacing.xs, marginBottom: spacing.s }}>
-          {icon ? <Icon name={icon} size={20} /> : null}
-          <Txt variant="title3" accessibilityRole="header" style={{ flexShrink: 1 }}>
-            {title}
-          </Txt>
+        <View style={{ marginHorizontal: spacing.xs, marginBottom: spacing.s }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.s }}>
+            {icon ? <Icon name={icon} size={20} /> : null}
+            <Txt variant="title3" accessibilityRole="header" style={{ flexShrink: 1 }}>
+              {title}
+            </Txt>
+          </View>
+          <Squiggle />
         </View>
       ) : null}
-      <View style={[{ backgroundColor: c.card, borderRadius: radius.l, overflow: 'hidden' }, softShadow(c)]}>
+      <View style={[{ backgroundColor: c.card, overflow: 'hidden' }, cutCorners, softShadow(c)]}>
         {items.map((child, i) => (
           <Fragment key={i}>
             {child}
-            {i < items.length - 1 ? <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.separator, marginLeft: inset, marginRight: spacing.l }} /> : null}
+            {i < items.length - 1 ? <View style={{ borderBottomWidth: 1.5, borderStyle: 'dashed', borderColor: c.separator, marginLeft: inset, marginRight: spacing.l }} /> : null}
           </Fragment>
         ))}
       </View>
@@ -161,23 +243,11 @@ export function Row({ title, subtitle, value, leading, trailing, onPress, chevro
 /** Круглая цветная плашка с иконкой для строк списка. */
 export function IconBadge({ name, color }: { name: IconName; color: string }) {
   return (
-    <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: color, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(0,0,0,0.55)' }}>
       <Icon name={name} size={18} color="#FFFFFF" />
     </View>
   );
 }
-
-/** Пружинное «вдавливание» при нажатии (выключено при «Уменьшить движение»). */
-export function usePressSpring() {
-  const reduced = useReducedMotion();
-  const v = useRef(new Animated.Value(0)).current;
-  const to = (toValue: number) => {
-    if (reduced) return;
-    Animated.spring(v, { toValue, ...spring, useNativeDriver: Platform.OS !== 'web' }).start();
-  };
-  return { v, onPressIn: () => to(1), onPressOut: () => to(0) };
-}
-
 
 interface ButtonProps {
   title: string;
@@ -193,16 +263,14 @@ interface ButtonProps {
   accessibilityHint?: string;
 }
 
-/** «Пухлая» кнопка-капсула: заливка + нижний край темнее, при нажатии опускается и сжимается до 0.96. */
+/** Кнопка «из картона»: заливка, чернильный контур и печатная тень; при нажатии вдавливается на место тени. */
 export function Button({ title, onPress, variant = 'filled', icon, loading, disabled, compact, iconOnly, style, accessibilityHint }: ButtonProps) {
   const c = useTheme();
-  const { v, onPressIn, onPressOut } = usePressSpring();
-  const fills = buttonTokens(c);
-  const f = fills[variant];
-  const edge = f.edge ? (compact ? 3 : 4) : 0;
+  const reduced = useReducedMotion();
+  const f = buttonTokens(c)[variant];
+  const outlined = !!f.edge;
+  const off = compact ? 3 : 4;
   const height = compact ? touch.min : touch.primary;
-  const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [0, edge] });
-  const scale = v.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] });
   return (
     <Pressable
       accessibilityRole="button"
@@ -210,47 +278,58 @@ export function Button({ title, onPress, variant = 'filled', icon, loading, disa
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled || !!loading, busy: !!loading }}
       disabled={disabled || loading}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
       onPress={() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         if (variant === 'filled' || variant === 'coral' || variant === 'sun') playSound('tap');
         onPress();
       }}
       hitSlop={compact ? 4 : 0}
-      style={[{ opacity: disabled ? 0.45 : 1, paddingBottom: edge, flexShrink: 0 }, style]}
+      style={[{ opacity: disabled ? 0.45 : 1, flexShrink: 0 }, style]}
     >
-      {f.edge ? <View style={[StyleSheet.absoluteFill, { top: edge, borderRadius: radius.pill, backgroundColor: f.edge }]} /> : null}
-      <Animated.View
-        style={[
-          styles.button,
-          { minHeight: height, paddingHorizontal: iconOnly ? 0 : compact ? spacing.l : spacing.xl, minWidth: iconOnly ? height : undefined, backgroundColor: f.bg },
-          { transform: [{ translateY }, { scale }] },
-        ]}
-      >
-        {loading ? (
-          <ActivityIndicator color={f.fg} />
-        ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.s }}>
-            {icon ? <Icon name={icon} size={compact ? 18 : 22} color={f.fg} /> : null}
-            {iconOnly ? null : (
-              <Txt variant={compact ? 'label' : 'title3'} color={f.fg}>
-                {title}
-              </Txt>
+      {({ pressed }) => {
+        const down = pressed && !reduced;
+        return (
+          <View
+            style={[
+              styles.button,
+              cutCorners,
+              { minHeight: height, paddingHorizontal: iconOnly ? 0 : compact ? spacing.l : spacing.xl, minWidth: iconOnly ? height : undefined, backgroundColor: f.bg },
+              outlined
+                ? {
+                    borderColor: f.edge,
+                    borderWidth: ink.line,
+                    borderRightWidth: down ? ink.line : off,
+                    borderBottomWidth: down ? ink.line : off,
+                    transform: [{ translateX: down ? off - ink.line : 0 }, { translateY: down ? off - ink.line : 0 }],
+                  }
+                : null,
+            ]}
+          >
+            {loading ? (
+              <ActivityIndicator color={f.fg} />
+            ) : (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.s }}>
+                {icon ? <Icon name={icon} size={compact ? 18 : 22} color={f.fg} /> : null}
+                {iconOnly ? null : (
+                  <Txt variant={compact ? 'label' : 'headline'} color={f.fg} style={compact ? null : { fontSize: 19 }}>
+                    {title}
+                  </Txt>
+                )}
+              </View>
             )}
           </View>
-        )}
-      </Animated.View>
+        );
+      }}
     </Pressable>
   );
 }
 
 export function Chip({ label, color, selected, onPress }: { label: string; color?: string; selected?: boolean; onPress?: () => void }) {
   const c = useTheme();
-  const bg = selected ? c.tint : color ?? c.fill;
-  const fg = selected ? c.onTint : c.label;
+  const bg = selected ? c.label : color ?? c.card;
+  const fg = selected ? c.bg : c.label;
   const inner = (
-    <View style={[styles.chip, { backgroundColor: bg }]}>
+    <View style={[styles.chip, { backgroundColor: bg, borderColor: c.ink, borderWidth: 1.5, borderRightWidth: selected ? 1.5 : 3, borderBottomWidth: selected ? 1.5 : 3 }]}>
       <Txt variant="label" color={fg}>
         {label}
       </Txt>
@@ -282,8 +361,8 @@ export function StatBar({ label, value, color }: { label: string; value: number;
       <Txt variant="subheadline" style={{ width: 96 }}>
         {label}
       </Txt>
-      <View style={[styles.statTrack, { backgroundColor: c.fill }]}>
-        <View style={{ height: '100%', width: `${Math.max(4, value)}%`, backgroundColor: color, borderRadius: 7 }} />
+      <View style={[styles.statTrack, { backgroundColor: c.card, borderColor: c.ink }]}>
+        <View style={{ height: '100%', width: `${Math.max(4, value)}%`, backgroundColor: color, borderRightWidth: 1.5, borderColor: c.ink }} />
       </View>
       <Txt variant="label" color={c.secondaryLabel} style={{ width: 34, textAlign: 'right', fontVariant: ['tabular-nums'] }}>
         {value}
@@ -299,7 +378,7 @@ export function EmptyState({ art, icon, title, body, action }: { art?: ReactNode
     <View style={{ alignItems: 'center', padding: spacing.xl, gap: spacing.m }}>
       {art ??
         (icon ? (
-          <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: c.tintSoft, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={[{ width: 80, height: 80, borderRadius: 40, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' }, softShadow(c, 3)]}>
             <Icon name={icon} size={38} />
           </View>
         ) : null)}
@@ -316,9 +395,9 @@ export function EmptyState({ art, icon, title, body, action }: { art?: ReactNode
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.m, minHeight: 56, paddingHorizontal: spacing.l, paddingVertical: spacing.m },
-  button: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  chip: { paddingHorizontal: 16, minHeight: 40, justifyContent: 'center', borderRadius: radius.pill },
-  check: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  button: { alignItems: 'center', justifyContent: 'center' },
+  chip: { paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: radius.s },
+  check: { width: 24, height: 24, borderRadius: 4, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] },
   statRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s, marginVertical: 5 },
-  statTrack: { flex: 1, height: 14, borderRadius: 7, overflow: 'hidden' },
+  statTrack: { flex: 1, height: 14, borderRadius: 3, borderWidth: 1.5, overflow: 'hidden' },
 });

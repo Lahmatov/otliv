@@ -43,7 +43,7 @@ for (const mode of ['light', 'dark'] as const) {
 }
 
 test('тёмный текст на коралловых и солнечных заливках', () => {
-  for (const bg of [primitives.coral[500], primitives.sun[500], primitives.coral[300], primitives.sun[300]]) {
+  for (const bg of [primitives.clay[500], primitives.ochre[500], primitives.clay[300], primitives.ochre[300]]) {
     assert.ok(contrast(primitives.ink[900], bg) >= AA, bg);
   }
 });

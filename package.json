@@ -4,6 +4,8 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@expo-google-fonts/alegreya": "^0.4.2",
+    "@expo-google-fonts/caveat": "^0.4.2",
     "@expo-google-fonts/nunito": "^0.4.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.120.0",
@@ -42,6 +44,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -52,7 +56,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types src/*.test.ts src/lib/*.test.ts src/i18n/*.test.ts",
     "tokens": "node --experimental-strip-types scripts/export-tokens.ts",
-    "sync:shared": "node --experimental-strip-types scripts/sync-shared.mjs"
+    "sync:shared": "node --experimental-strip-types scripts/sync-shared.mjs",
+    "lint": "expo lint"
   },
   "private": true
 }

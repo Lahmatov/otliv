@@ -43,7 +43,7 @@ export default function DesignShowcase() {
 
       <Txt variant="title2">Primitives</Txt>
       <Card style={{ gap: spacing.s }}>
-        {(['teal', 'coral', 'sun', 'ink'] as const).map((name) => (
+        {(['paper', 'ink', 'sea', 'clay', 'ochre'] as const).map((name) => (
           <View key={name} style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
             <Txt variant="caption" style={{ width: 44 }}>
               {name}

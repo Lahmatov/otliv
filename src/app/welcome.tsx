@@ -4,12 +4,12 @@ import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mascot, type MascotMood } from '../components/Mascot';
-import { Button, Txt } from '../components/ui';
+import { Button, Paper, Tape, Txt, softShadow } from '../components/ui';
 import type { Key } from '../i18n';
 import { useI18n } from '../i18n/useI18n';
 import { useAuth } from '../lib/auth';
 import { useApp } from '../lib/store';
-import { radius, spacing, useTheme } from '../theme';
+import { spacing, useTheme } from '../theme';
 
 const SLIDES: { mood: MascotMood; title: Key; body: Key; emoji: string }[] = [
   { mood: 'happy', title: 'welcome.s1.title', body: 'welcome.s1.body', emoji: '👋' },
@@ -43,6 +43,7 @@ export default function Welcome() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.heroTide }}>
+      <Paper />
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.top}>
         {!last ? <Button title={t('welcome.skip')} variant="plain" compact onPress={() => go(SLIDES.length - 1)} /> : <View style={{ height: 48 }} />}
@@ -50,7 +51,8 @@ export default function Welcome() {
       <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} scrollEventThrottle={16}>
         {SLIDES.map((s) => (
           <View key={s.title} style={[styles.slide, { width }]}>
-            <View style={[styles.stage, { backgroundColor: c.card }]}>
+            <View style={[styles.stage, { backgroundColor: c.stage }, softShadow(c, 5)]}>
+              <Tape width={80} rotate={-7} style={{ top: -11, left: 30 }} />
               <Mascot mood={s.mood} size={200} growth={0.4} accessibilityLabel={t('mascot.a11y')} />
               <Txt style={{ fontSize: 44, lineHeight: 52, position: 'absolute', top: spacing.l, right: spacing.l }}>{s.emoji}</Txt>
             </View>
@@ -85,7 +87,7 @@ export default function Welcome() {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: spacing.l },
   slide: { paddingHorizontal: spacing.xl, gap: spacing.l, justifyContent: 'center' },
-  stage: { alignSelf: 'center', width: 260, height: 260, borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center' },
+  stage: { alignSelf: 'center', width: 260, height: 260, borderTopLeftRadius: 16, borderTopRightRadius: 6, borderBottomRightRadius: 18, borderBottomLeftRadius: 8, alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', gap: spacing.s, justifyContent: 'center', marginVertical: spacing.l },
   dot: { height: 10, borderRadius: 5 },
   actions: { paddingHorizontal: spacing.xl, paddingBottom: spacing.l, gap: spacing.m },

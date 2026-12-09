@@ -5,19 +5,18 @@
 //   3. component  — варианты компонентов (кнопки и т. п.) поверх смысловых токенов.
 // Экспорт в формат W3C Design Tokens: `npm run tokens` → design-tokens.json (для Figma / Tokens Studio).
 
-/** 1. Примитивы: шкалы 50…900. */
+/** 1. Примитивы: «полевой дневник» — бумага, чернила и приглушённые природные пигменты (как гуашь и риզограф). */
 export const primitives = {
-  teal: { 50: '#E6F7F8', 100: '#D9F3F5', 200: '#A8E4E8', 300: '#6FD0D8', 400: '#4FD1C5', 500: '#1A9AA4', 600: '#0B717A', 700: '#095A61', 800: '#0F3A47', 900: '#08202B' },
-  coral: { 300: '#FF8A7A', 500: '#FF6B5A', 700: '#C24A3C' },
-  sun: { 300: '#FFD166', 500: '#FFC93C', 700: '#B88A12' },
-  sand: { 100: '#FBF3E2', 300: '#F6E7C8', 800: '#3B3426' },
-  ink: { 50: '#F2FAFB', 100: '#E4F2F4', 200: '#C9DDE2', 400: '#5E8692', 500: '#4A6572', 600: '#3C5663', 900: '#0B2A3A' },
-  mist: { 100: '#E8F6F8', 300: '#9CC3CC', 500: '#5E8692' },
-  night: { 600: '#163E4F', 700: '#0F2F3D', 900: '#08202B' },
-  red: { 300: '#FF8A8A', 600: '#C62F36' },
-  green: { 300: '#4ADE80', 600: '#1E8A55' },
-  orange: { 300: '#FFA45C', 600: '#C25E12' },
-  purple: { 300: '#B48CFF', 600: '#7C4DDB' },
+  paper: { 50: '#FBF6EA', 100: '#F3EAD7', 200: '#EADFC6', 300: '#DCCDAE' },
+  ink: { 300: '#8A7B69', 500: '#5E5246', 700: '#3D332A', 900: '#2A211B' },
+  night: { 300: '#9C8B74', 100: '#F1E6D2', 200: '#C9B99F', 600: '#352D25', 700: '#2A241E', 900: '#1E1A16' },
+  sea: { 200: '#B9D3D2', 300: '#8CC5C9', 500: '#4F8A93', 700: '#2E5E6E', 800: '#24302B' },
+  clay: { 300: '#EE9270', 500: '#E07A55', 700: '#A8492B' },
+  ochre: { 300: '#E8BE62', 500: '#E3AE45', 700: '#9A6B12' },
+  moss: { 300: '#9BC48C', 600: '#4E7A4A' },
+  rust: { 300: '#E9A46B', 600: '#A9581F' },
+  plum: { 300: '#C3A6DD', 600: '#6B4E8A' },
+  brick: { 300: '#F08C7A', 600: '#AE3829' },
   white: '#FFFFFF',
 } as const;
 
@@ -33,6 +32,10 @@ export interface Semantic {
   secondaryLabel: string;
   /** Декоративный текст и иконки (не для важного текста — контраст ≥ 3:1). */
   tertiaryLabel: string;
+  /** Чернила для контуров, «печатной» тени и штампов. */
+  ink: string;
+  /** Полупрозрачный малярный скотч на карточках. */
+  tape: string;
   separator: string;
   fill: string;
   tint: string;
@@ -55,82 +58,94 @@ export interface Semantic {
   /** Фон героя на главном экране (приливы) и в альбоме. */
   heroTide: string;
   heroAlbum: string;
+  /** Светлый «вклеенный» лист под маскотом и иллюстрациями — в тёмной теме тоже светлый, чтобы контуры читались. */
+  stage: string;
 }
 
 export const semantic: { light: Semantic; dark: Semantic } = {
   light: {
     dark: false,
-    bg: p.ink[50],
-    card: p.white,
-    cardInset: p.ink[100],
+    bg: p.paper[100],
+    card: p.paper[50],
+    cardInset: p.paper[200],
     label: p.ink[900],
     secondaryLabel: p.ink[500],
-    tertiaryLabel: p.ink[400],
-    separator: 'rgba(11,42,58,0.10)',
-    fill: 'rgba(14,124,134,0.08)',
-    tint: p.teal[600],
-    onTint: p.white,
-    tintSoft: 'rgba(14,124,134,0.12)',
-    coral: p.coral[500],
-    sun: p.sun[500],
-    sand: p.sand[300],
-    red: p.red[600],
-    green: p.green[600],
-    yellow: p.sun[500],
-    orange: p.orange[600],
-    purple: p.purple[600],
-    teal: p.teal[600],
-    water: '#5CC8D6',
-    waterDeep: p.teal[600],
-    day: 'rgba(255,201,60,0.18)',
-    night: 'rgba(11,42,58,0.06)',
-    walk: 'rgba(61,190,122,0.28)',
-    heroTide: p.teal[100],
-    heroAlbum: '#EEE6FF',
+    tertiaryLabel: p.ink[300],
+    ink: p.ink[900],
+    tape: 'rgba(227,174,69,0.55)',
+    separator: 'rgba(42,33,27,0.18)',
+    fill: 'rgba(42,33,27,0.07)',
+    tint: p.sea[700],
+    onTint: p.paper[50],
+    tintSoft: 'rgba(46,94,110,0.13)',
+    coral: p.clay[500],
+    sun: p.ochre[500],
+    sand: p.paper[300],
+    red: p.brick[600],
+    green: p.moss[600],
+    yellow: p.ochre[500],
+    orange: p.rust[600],
+    purple: p.plum[600],
+    teal: p.sea[700],
+    water: p.sea[200],
+    waterDeep: p.sea[700],
+    day: 'rgba(227,174,69,0.20)',
+    night: 'rgba(42,33,27,0.07)',
+    walk: 'rgba(78,122,74,0.24)',
+    heroTide: '#DCE6DC',
+    heroAlbum: '#EEDCC8',
+    stage: p.paper[50],
   },
   dark: {
     dark: true,
     bg: p.night[900],
     card: p.night[700],
     cardInset: p.night[600],
-    label: p.mist[100],
-    secondaryLabel: p.mist[300],
-    tertiaryLabel: '#7FA6B0',
-    separator: 'rgba(232,246,248,0.10)',
-    fill: 'rgba(79,209,197,0.12)',
-    tint: p.teal[400],
+    label: p.night[100],
+    secondaryLabel: p.night[200],
+    tertiaryLabel: p.night[300],
+    ink: '#6E5E4C',
+    tape: 'rgba(232,190,98,0.32)',
+    separator: 'rgba(241,230,210,0.14)',
+    fill: 'rgba(241,230,210,0.08)',
+    tint: p.sea[300],
     onTint: p.night[900],
-    tintSoft: 'rgba(79,209,197,0.16)',
-    coral: p.coral[300],
-    sun: p.sun[300],
-    sand: p.sand[800],
-    red: p.red[300],
-    green: p.green[300],
-    yellow: p.sun[300],
-    orange: p.orange[300],
-    purple: p.purple[300],
-    teal: p.teal[400],
-    water: '#1F8E9C',
-    waterDeep: p.teal[400],
-    day: 'rgba(255,209,102,0.10)',
+    tintSoft: 'rgba(140,197,201,0.16)',
+    coral: p.clay[300],
+    sun: p.ochre[300],
+    sand: p.night[600],
+    red: p.brick[300],
+    green: p.moss[300],
+    yellow: p.ochre[300],
+    orange: p.rust[300],
+    purple: p.plum[300],
+    teal: p.sea[300],
+    water: '#3E6B72',
+    waterDeep: p.sea[300],
+    day: 'rgba(232,190,98,0.10)',
     night: 'rgba(0,0,0,0.25)',
-    walk: 'rgba(74,222,128,0.22)',
-    heroTide: p.teal[800],
-    heroAlbum: '#2A2350',
+    walk: 'rgba(155,196,140,0.20)',
+    heroTide: p.sea[800],
+    heroAlbum: '#33281F',
+    stage: '#DCCDAE',
   },
 };
 
-/** Цвет рамки редкости 1–5 (всегда вместе со звёздами и словом — не только цветом). */
-export const rarity = { 1: '#8FA3AD', 2: '#3DBE7A', 3: '#2F8CFF', 4: '#9B5CF6', 5: '#FFB020' } as const;
+/** Цвет редкости 1–5 — пигменты: галька, мох, морские чернила, слива, охра-«позолота» (всегда со звёздами и словом). */
+export const rarity = { 1: '#9A8F80', 2: '#5E8C55', 3: '#3D6E9E', 4: '#7D5A9C', 5: '#C98A1E' } as const;
 
-/** Для текста редкости на светлом фоне — затемнённые версии с контрастом ≥ 4.5:1. */
+/** Для текста редкости — версии с контрастом ≥ 4.5:1 на карточке. */
 export const rarityText = {
-  light: { 1: p.ink[500], 2: '#1E7A4B', 3: '#1F63C2', 4: '#6E3DD1', 5: '#9A5F00' },
-  dark: { 1: p.mist[300], 2: '#5FD39A', 3: '#7DB4FF', 4: '#C3A2FF', 5: '#FFC657' },
+  light: { 1: p.ink[500], 2: '#3F6B39', 3: '#2F5A86', 4: '#634583', 5: '#8A5A08' },
+  dark: { 1: p.night[200], 2: '#A6CF97', 3: '#9DC0E6', 4: '#CDB2E6', 5: '#E8BE62' },
 } as const;
 
 export const spacing = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
-export const radius = { s: 12, m: 16, l: 24, xl: 32, pill: 999 } as const;
+export const radius = { s: 6, m: 10, l: 14, xl: 18, pill: 999 } as const;
+/** «Вырезано ножницами»: чуть разные углы у карточек и кнопок вместо идеально ровного скругления. */
+export const cutCorners = { borderTopLeftRadius: 14, borderTopRightRadius: 6, borderBottomRightRadius: 16, borderBottomLeftRadius: 8 } as const;
+/** Ширина чернильного контура и смещение «печатной» тени. */
+export const ink = { line: 2, offset: 4 } as const;
 export const touch = { min: 48, primary: 62 } as const;
 export const motion = { spring: { damping: 15, stiffness: 200, mass: 1 }, pressMs: 90, screenMs: 300, revealFlipMs: 500 } as const;
 
@@ -139,14 +154,21 @@ export const fontFamily = {
   bold: 'Nunito_700Bold',
   extrabold: 'Nunito_800ExtraBold',
   black: 'Nunito_900Black',
+  /** Заголовки — книжная антиква Alegreya (как в старых определителях). */
+  serif: 'Alegreya_800ExtraBold',
+  serifBlack: 'Alegreya_900Black',
+  /** Рукописные пометки на полях — Caveat. */
+  hand: 'Caveat_700Bold',
 } as const;
 
 export const typeScale = {
-  hero: { fontSize: 56, lineHeight: 60, fontFamily: fontFamily.black },
-  largeTitle: { fontSize: 34, lineHeight: 40, fontFamily: fontFamily.black },
-  title1: { fontSize: 30, lineHeight: 36, fontFamily: fontFamily.black },
-  title2: { fontSize: 24, lineHeight: 30, fontFamily: fontFamily.extrabold },
-  title3: { fontSize: 20, lineHeight: 26, fontFamily: fontFamily.extrabold },
+  hero: { fontSize: 58, lineHeight: 62, fontFamily: fontFamily.serifBlack },
+  largeTitle: { fontSize: 36, lineHeight: 42, fontFamily: fontFamily.serifBlack },
+  title1: { fontSize: 31, lineHeight: 37, fontFamily: fontFamily.serifBlack },
+  title2: { fontSize: 25, lineHeight: 31, fontFamily: fontFamily.serif },
+  title3: { fontSize: 21, lineHeight: 27, fontFamily: fontFamily.serif },
+  /** Рукописная пометка: латынь, подписи к фото, «заметки на полях». Не для важного текста. */
+  hand: { fontSize: 22, lineHeight: 26, fontFamily: fontFamily.hand },
   headline: { fontSize: 18, lineHeight: 24, fontFamily: fontFamily.extrabold },
   body: { fontSize: 18, lineHeight: 25, fontFamily: fontFamily.semibold },
   callout: { fontSize: 17, lineHeight: 23, fontFamily: fontFamily.semibold },
@@ -161,12 +183,12 @@ export type ButtonVariant = 'filled' | 'coral' | 'sun' | 'tinted' | 'plain' | 'd
 
 export function buttonTokens(c: Semantic): Record<ButtonVariant, { bg: string; fg: string; edge?: string }> {
   return {
-    filled: { bg: c.tint, fg: c.onTint, edge: shade(c.tint, 0.3) },
-    coral: { bg: c.coral, fg: p.ink[900], edge: shade(c.coral, 0.25) },
-    sun: { bg: c.sun, fg: p.ink[900], edge: shade(c.sun, 0.25) },
-    tinted: { bg: c.tintSoft, fg: c.dark ? c.tint : p.teal[700] },
+    filled: { bg: c.tint, fg: c.onTint, edge: c.ink },
+    coral: { bg: c.coral, fg: p.ink[900], edge: c.ink },
+    sun: { bg: c.sun, fg: p.ink[900], edge: c.ink },
+    tinted: { bg: c.card, fg: c.dark ? c.tint : p.sea[700], edge: c.ink },
     plain: { bg: 'transparent', fg: c.tint },
-    destructive: { bg: c.dark ? 'rgba(255,138,138,0.12)' : 'rgba(198,47,54,0.08)', fg: c.red },
+    destructive: { bg: c.dark ? 'rgba(240,140,122,0.12)' : 'rgba(174,56,41,0.08)', fg: c.red },
   };
 }
 

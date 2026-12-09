@@ -2,186 +2,156 @@
   "$description": "Otliv design tokens — generated from src/tokens.ts, do not edit by hand",
   "primitive": {
     "color": {
-      "teal": {
+      "paper": {
         "50": {
           "$type": "color",
-          "$value": "#E6F7F8"
+          "$value": "#FBF6EA"
         },
         "100": {
           "$type": "color",
-          "$value": "#D9F3F5"
+          "$value": "#F3EAD7"
         },
         "200": {
           "$type": "color",
-          "$value": "#A8E4E8"
+          "$value": "#EADFC6"
         },
         "300": {
           "$type": "color",
-          "$value": "#6FD0D8"
-        },
-        "400": {
-          "$type": "color",
-          "$value": "#4FD1C5"
-        },
-        "500": {
-          "$type": "color",
-          "$value": "#1A9AA4"
-        },
-        "600": {
-          "$type": "color",
-          "$value": "#0B717A"
-        },
-        "700": {
-          "$type": "color",
-          "$value": "#095A61"
-        },
-        "800": {
-          "$type": "color",
-          "$value": "#0F3A47"
-        },
-        "900": {
-          "$type": "color",
-          "$value": "#08202B"
-        }
-      },
-      "coral": {
-        "300": {
-          "$type": "color",
-          "$value": "#FF8A7A"
-        },
-        "500": {
-          "$type": "color",
-          "$value": "#FF6B5A"
-        },
-        "700": {
-          "$type": "color",
-          "$value": "#C24A3C"
-        }
-      },
-      "sun": {
-        "300": {
-          "$type": "color",
-          "$value": "#FFD166"
-        },
-        "500": {
-          "$type": "color",
-          "$value": "#FFC93C"
-        },
-        "700": {
-          "$type": "color",
-          "$value": "#B88A12"
-        }
-      },
-      "sand": {
-        "100": {
-          "$type": "color",
-          "$value": "#FBF3E2"
-        },
-        "300": {
-          "$type": "color",
-          "$value": "#F6E7C8"
-        },
-        "800": {
-          "$type": "color",
-          "$value": "#3B3426"
+          "$value": "#DCCDAE"
         }
       },
       "ink": {
-        "50": {
-          "$type": "color",
-          "$value": "#F2FAFB"
-        },
-        "100": {
-          "$type": "color",
-          "$value": "#E4F2F4"
-        },
-        "200": {
-          "$type": "color",
-          "$value": "#C9DDE2"
-        },
-        "400": {
-          "$type": "color",
-          "$value": "#5E8692"
-        },
-        "500": {
-          "$type": "color",
-          "$value": "#4A6572"
-        },
-        "600": {
-          "$type": "color",
-          "$value": "#3C5663"
-        },
-        "900": {
-          "$type": "color",
-          "$value": "#0B2A3A"
-        }
-      },
-      "mist": {
-        "100": {
-          "$type": "color",
-          "$value": "#E8F6F8"
-        },
         "300": {
           "$type": "color",
-          "$value": "#9CC3CC"
+          "$value": "#8A7B69"
         },
         "500": {
           "$type": "color",
-          "$value": "#5E8692"
-        }
-      },
-      "night": {
-        "600": {
-          "$type": "color",
-          "$value": "#163E4F"
+          "$value": "#5E5246"
         },
         "700": {
           "$type": "color",
-          "$value": "#0F2F3D"
+          "$value": "#3D332A"
         },
         "900": {
           "$type": "color",
-          "$value": "#08202B"
+          "$value": "#2A211B"
         }
       },
-      "red": {
+      "night": {
+        "100": {
+          "$type": "color",
+          "$value": "#F1E6D2"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#C9B99F"
+        },
         "300": {
           "$type": "color",
-          "$value": "#FF8A8A"
+          "$value": "#9C8B74"
         },
         "600": {
           "$type": "color",
-          "$value": "#C62F36"
+          "$value": "#352D25"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#2A241E"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#1E1A16"
         }
       },
-      "green": {
+      "sea": {
+        "200": {
+          "$type": "color",
+          "$value": "#B9D3D2"
+        },
         "300": {
           "$type": "color",
-          "$value": "#4ADE80"
+          "$value": "#8CC5C9"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#4F8A93"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#2E5E6E"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#24302B"
+        }
+      },
+      "clay": {
+        "300": {
+          "$type": "color",
+          "$value": "#EE9270"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#E07A55"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#A8492B"
+        }
+      },
+      "ochre": {
+        "300": {
+          "$type": "color",
+          "$value": "#E8BE62"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#E3AE45"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#9A6B12"
+        }
+      },
+      "moss": {
+        "300": {
+          "$type": "color",
+          "$value": "#9BC48C"
         },
         "600": {
           "$type": "color",
-          "$value": "#1E8A55"
+          "$value": "#4E7A4A"
         }
       },
-      "orange": {
+      "rust": {
         "300": {
           "$type": "color",
-          "$value": "#FFA45C"
+          "$value": "#E9A46B"
         },
         "600": {
           "$type": "color",
-          "$value": "#C25E12"
+          "$value": "#A9581F"
         }
       },
-      "purple": {
+      "plum": {
         "300": {
           "$type": "color",
-          "$value": "#B48CFF"
+          "$value": "#C3A6DD"
         },
         "600": {
           "$type": "color",
-          "$value": "#7C4DDB"
+          "$value": "#6B4E8A"
+        }
+      },
+      "brick": {
+        "300": {
+          "$type": "color",
+          "$value": "#F08C7A"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#AE3829"
         }
       },
       "white": {
@@ -194,205 +164,225 @@
     "light": {
       "bg": {
         "$type": "color",
-        "$value": "#F2FAFB"
+        "$value": "#F3EAD7"
       },
       "card": {
         "$type": "color",
-        "$value": "#FFFFFF"
+        "$value": "#FBF6EA"
       },
       "cardInset": {
         "$type": "color",
-        "$value": "#E4F2F4"
+        "$value": "#EADFC6"
       },
       "label": {
         "$type": "color",
-        "$value": "#0B2A3A"
+        "$value": "#2A211B"
       },
       "secondaryLabel": {
         "$type": "color",
-        "$value": "#4A6572"
+        "$value": "#5E5246"
       },
       "tertiaryLabel": {
         "$type": "color",
-        "$value": "#5E8692"
+        "$value": "#8A7B69"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#2A211B"
+      },
+      "tape": {
+        "$type": "color",
+        "$value": "rgba(227,174,69,0.55)"
       },
       "separator": {
         "$type": "color",
-        "$value": "rgba(11,42,58,0.10)"
+        "$value": "rgba(42,33,27,0.18)"
       },
       "fill": {
         "$type": "color",
-        "$value": "rgba(14,124,134,0.08)"
+        "$value": "rgba(42,33,27,0.07)"
       },
       "tint": {
         "$type": "color",
-        "$value": "#0B717A"
+        "$value": "#2E5E6E"
       },
       "onTint": {
         "$type": "color",
-        "$value": "#FFFFFF"
+        "$value": "#FBF6EA"
       },
       "tintSoft": {
         "$type": "color",
-        "$value": "rgba(14,124,134,0.12)"
+        "$value": "rgba(46,94,110,0.13)"
       },
       "coral": {
         "$type": "color",
-        "$value": "#FF6B5A"
+        "$value": "#E07A55"
       },
       "sun": {
         "$type": "color",
-        "$value": "#FFC93C"
+        "$value": "#E3AE45"
       },
       "sand": {
         "$type": "color",
-        "$value": "#F6E7C8"
+        "$value": "#DCCDAE"
       },
       "red": {
         "$type": "color",
-        "$value": "#C62F36"
+        "$value": "#AE3829"
       },
       "green": {
         "$type": "color",
-        "$value": "#1E8A55"
+        "$value": "#4E7A4A"
       },
       "yellow": {
         "$type": "color",
-        "$value": "#FFC93C"
+        "$value": "#E3AE45"
       },
       "orange": {
         "$type": "color",
-        "$value": "#C25E12"
+        "$value": "#A9581F"
       },
       "purple": {
         "$type": "color",
-        "$value": "#7C4DDB"
+        "$value": "#6B4E8A"
       },
       "teal": {
         "$type": "color",
-        "$value": "#0B717A"
+        "$value": "#2E5E6E"
       },
       "water": {
         "$type": "color",
-        "$value": "#5CC8D6"
+        "$value": "#B9D3D2"
       },
       "waterDeep": {
         "$type": "color",
-        "$value": "#0B717A"
+        "$value": "#2E5E6E"
       },
       "day": {
         "$type": "color",
-        "$value": "rgba(255,201,60,0.18)"
+        "$value": "rgba(227,174,69,0.20)"
       },
       "night": {
         "$type": "color",
-        "$value": "rgba(11,42,58,0.06)"
+        "$value": "rgba(42,33,27,0.07)"
       },
       "walk": {
         "$type": "color",
-        "$value": "rgba(61,190,122,0.28)"
+        "$value": "rgba(78,122,74,0.24)"
       },
       "heroTide": {
         "$type": "color",
-        "$value": "#D9F3F5"
+        "$value": "#DCE6DC"
       },
       "heroAlbum": {
         "$type": "color",
-        "$value": "#EEE6FF"
+        "$value": "#EEDCC8"
+      },
+      "stage": {
+        "$type": "color",
+        "$value": "#FBF6EA"
       }
     },
     "dark": {
       "bg": {
         "$type": "color",
-        "$value": "#08202B"
+        "$value": "#1E1A16"
       },
       "card": {
         "$type": "color",
-        "$value": "#0F2F3D"
+        "$value": "#2A241E"
       },
       "cardInset": {
         "$type": "color",
-        "$value": "#163E4F"
+        "$value": "#352D25"
       },
       "label": {
         "$type": "color",
-        "$value": "#E8F6F8"
+        "$value": "#F1E6D2"
       },
       "secondaryLabel": {
         "$type": "color",
-        "$value": "#9CC3CC"
+        "$value": "#C9B99F"
       },
       "tertiaryLabel": {
         "$type": "color",
-        "$value": "#7FA6B0"
+        "$value": "#9C8B74"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#6E5E4C"
+      },
+      "tape": {
+        "$type": "color",
+        "$value": "rgba(232,190,98,0.32)"
       },
       "separator": {
         "$type": "color",
-        "$value": "rgba(232,246,248,0.10)"
+        "$value": "rgba(241,230,210,0.14)"
       },
       "fill": {
         "$type": "color",
-        "$value": "rgba(79,209,197,0.12)"
+        "$value": "rgba(241,230,210,0.08)"
       },
       "tint": {
         "$type": "color",
-        "$value": "#4FD1C5"
+        "$value": "#8CC5C9"
       },
       "onTint": {
         "$type": "color",
-        "$value": "#08202B"
+        "$value": "#1E1A16"
       },
       "tintSoft": {
         "$type": "color",
-        "$value": "rgba(79,209,197,0.16)"
+        "$value": "rgba(140,197,201,0.16)"
       },
       "coral": {
         "$type": "color",
-        "$value": "#FF8A7A"
+        "$value": "#EE9270"
       },
       "sun": {
         "$type": "color",
-        "$value": "#FFD166"
+        "$value": "#E8BE62"
       },
       "sand": {
         "$type": "color",
-        "$value": "#3B3426"
+        "$value": "#352D25"
       },
       "red": {
         "$type": "color",
-        "$value": "#FF8A8A"
+        "$value": "#F08C7A"
       },
       "green": {
         "$type": "color",
-        "$value": "#4ADE80"
+        "$value": "#9BC48C"
       },
       "yellow": {
         "$type": "color",
-        "$value": "#FFD166"
+        "$value": "#E8BE62"
       },
       "orange": {
         "$type": "color",
-        "$value": "#FFA45C"
+        "$value": "#E9A46B"
       },
       "purple": {
         "$type": "color",
-        "$value": "#B48CFF"
+        "$value": "#C3A6DD"
       },
       "teal": {
         "$type": "color",
-        "$value": "#4FD1C5"
+        "$value": "#8CC5C9"
       },
       "water": {
         "$type": "color",
-        "$value": "#1F8E9C"
+        "$value": "#3E6B72"
       },
       "waterDeep": {
         "$type": "color",
-        "$value": "#4FD1C5"
+        "$value": "#8CC5C9"
       },
       "day": {
         "$type": "color",
-        "$value": "rgba(255,209,102,0.10)"
+        "$value": "rgba(232,190,98,0.10)"
       },
       "night": {
         "$type": "color",
@@ -400,38 +390,42 @@
       },
       "walk": {
         "$type": "color",
-        "$value": "rgba(74,222,128,0.22)"
+        "$value": "rgba(155,196,140,0.20)"
       },
       "heroTide": {
         "$type": "color",
-        "$value": "#0F3A47"
+        "$value": "#24302B"
       },
       "heroAlbum": {
         "$type": "color",
-        "$value": "#2A2350"
+        "$value": "#33281F"
+      },
+      "stage": {
+        "$type": "color",
+        "$value": "#DCCDAE"
       }
     }
   },
   "rarity": {
     "1": {
       "$type": "color",
-      "$value": "#8FA3AD"
+      "$value": "#9A8F80"
     },
     "2": {
       "$type": "color",
-      "$value": "#3DBE7A"
+      "$value": "#5E8C55"
     },
     "3": {
       "$type": "color",
-      "$value": "#2F8CFF"
+      "$value": "#3D6E9E"
     },
     "4": {
       "$type": "color",
-      "$value": "#9B5CF6"
+      "$value": "#7D5A9C"
     },
     "5": {
       "$type": "color",
-      "$value": "#FFB020"
+      "$value": "#C98A1E"
     }
   },
   "spacing": {
@@ -463,19 +457,19 @@
   "radius": {
     "s": {
       "$type": "dimension",
-      "$value": "12px"
+      "$value": "6px"
     },
     "m": {
       "$type": "dimension",
-      "$value": "16px"
+      "$value": "10px"
     },
     "l": {
       "$type": "dimension",
-      "$value": "24px"
+      "$value": "14px"
     },
     "xl": {
       "$type": "dimension",
-      "$value": "32px"
+      "$value": "18px"
     },
     "pill": {
       "$type": "dimension",
@@ -496,40 +490,48 @@
     "hero": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Nunito_900Black",
-        "fontSize": "56px",
-        "lineHeight": "60px"
+        "fontFamily": "Alegreya_900Black",
+        "fontSize": "58px",
+        "lineHeight": "62px"
       }
     },
     "largeTitle": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Nunito_900Black",
-        "fontSize": "34px",
-        "lineHeight": "40px"
+        "fontFamily": "Alegreya_900Black",
+        "fontSize": "36px",
+        "lineHeight": "42px"
       }
     },
     "title1": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Nunito_900Black",
-        "fontSize": "30px",
-        "lineHeight": "36px"
+        "fontFamily": "Alegreya_900Black",
+        "fontSize": "31px",
+        "lineHeight": "37px"
       }
     },
     "title2": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Nunito_800ExtraBold",
-        "fontSize": "24px",
-        "lineHeight": "30px"
+        "fontFamily": "Alegreya_800ExtraBold",
+        "fontSize": "25px",
+        "lineHeight": "31px"
       }
     },
     "title3": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Nunito_800ExtraBold",
-        "fontSize": "20px",
+        "fontFamily": "Alegreya_800ExtraBold",
+        "fontSize": "21px",
+        "lineHeight": "27px"
+      }
+    },
+    "hand": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Caveat_700Bold",
+        "fontSize": "22px",
         "lineHeight": "26px"
       }
     },
@@ -606,6 +608,18 @@
     "black": {
       "$type": "fontFamily",
       "$value": "Nunito_900Black"
+    },
+    "serif": {
+      "$type": "fontFamily",
+      "$value": "Alegreya_800ExtraBold"
+    },
+    "serifBlack": {
+      "$type": "fontFamily",
+      "$value": "Alegreya_900Black"
+    },
+    "hand": {
+      "$type": "fontFamily",
+      "$value": "Caveat_700Bold"
     }
   },
   "motion": {

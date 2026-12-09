@@ -4,7 +4,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View, useWindowDimen
 import { Mascot, type MascotMood } from '../../../components/Mascot';
 import { TideChart } from '../../../components/TideChart';
 import { TideRing } from '../../../components/TideRing';
-import { Button, Card, Chip, Icon, Row, Screen, Section, Txt, softShadow, type IconName } from '../../../components/ui';
+import { Button, Card, Chip, Icon, Row, Screen, Section, Tape, Txt, softShadow, type IconName } from '../../../components/ui';
 import { useI18n } from '../../../i18n/useI18n';
 import { beachText } from '../../../lib/beaches';
 import { dex, groupInfo, localizeSpecies, questGroup, speciesEmoji } from '../../../lib/creatures';
@@ -91,7 +91,9 @@ export default function TidesScreen() {
   return (
     <Screen refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
       {/* Герой: состояние воды, Отик и обратный отсчёт */}
-      <View style={[styles.hero, { backgroundColor: c.heroTide }, softShadow(c)]}>
+      <View style={[styles.hero, { backgroundColor: c.heroTide }, softShadow(c, 5)]}>
+        <Tape width={96} rotate={-6} style={{ top: -11, left: 18 }} />
+        <Tape width={70} rotate={8} style={{ top: -9, right: 22 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ flex: 1, gap: spacing.s }}>
             <Mascot mood={mood} size={118} growth={collectedDex / Math.max(1, dex.length)} accessibilityLabel={t('mascot.a11y')} />
@@ -142,8 +144,8 @@ export default function TidesScreen() {
         </Tile>
         <Tile width={tileW} color={c.purple} icon={{ ios: 'square.grid.2x2.fill', android: 'grid_view' }} title={t('home.collection')} onPress={() => router.navigate('/album')}>
           <Txt variant="title2">{t('home.collection.value', { n: collectedDex, total: dex.length })}</Txt>
-          <View style={[styles.progress, { backgroundColor: c.fill }]}>
-            <View style={{ height: '100%', width: `${(collectedDex / Math.max(1, dex.length)) * 100}%`, backgroundColor: c.purple, borderRadius: 6 }} />
+          <View style={[styles.progress, { backgroundColor: c.card, borderColor: c.ink }]}>
+            <View style={{ height: '100%', width: `${(collectedDex / Math.max(1, dex.length)) * 100}%`, backgroundColor: c.purple, borderRightWidth: 1.5, borderColor: c.ink }} />
           </View>
         </Tile>
         <Tile
@@ -306,10 +308,10 @@ function Explain({ icon, text }: { icon: IconName; text: string }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.xl, padding: spacing.l },
+  hero: { borderTopLeftRadius: 18, borderTopRightRadius: 8, borderBottomRightRadius: 20, borderBottomLeftRadius: 10, padding: spacing.l },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.m },
   tile: { borderRadius: radius.l, padding: spacing.l, minHeight: 132 },
   tileIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  progress: { height: 12, borderRadius: 6, overflow: 'hidden', marginTop: spacing.xs },
+  progress: { height: 12, borderRadius: 3, borderWidth: 1.5, overflow: 'hidden', marginTop: spacing.xs },
   legend: { flexDirection: 'row', gap: spacing.l, marginTop: spacing.s, flexWrap: 'wrap' },
 });

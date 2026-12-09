@@ -1,3 +1,5 @@
+import { Alegreya_800ExtraBold, Alegreya_900Black } from '@expo-google-fonts/alegreya';
+import { Caveat_700Bold } from '@expo-google-fonts/caveat';
 import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black, useFonts } from '@expo-google-fonts/nunito';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -57,7 +59,7 @@ function Root() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
+  const [fontsLoaded] = useFonts({ Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black, Alegreya_800ExtraBold, Alegreya_900Black, Caveat_700Bold });
   if (!fontsLoaded) return null;
   return (
     <AppStoreProvider>

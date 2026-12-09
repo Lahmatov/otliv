@@ -13,9 +13,9 @@ interface Props {
   accessibilityLabel?: string;
 }
 
-const BODY = '#FF6B5A';
-const BODY_DARK = '#D94B3B';
-const INK = '#0B2A3A';
+const BODY = '#E07A55';
+const BODY_DARK = '#A8492B';
+const INK = '#2A211B';
 
 /**
  * Отик — рак-отшельник, компаньон ребёнка. Реагирует на происходящее,
@@ -44,7 +44,7 @@ export function Mascot({ mood = 'idle', size = 120, growth = 0, accessibilityLab
 
   const g = Math.max(0, Math.min(1, growth));
   const shellR = 30 + g * 8;
-  const shellColor = g > 0.66 ? '#FFB020' : g > 0.33 ? '#F6A55E' : '#F4C58E';
+  const shellColor = g > 0.66 ? '#C98A1E' : g > 0.33 ? '#E3AE45' : '#EAD3A2';
   const translateY = bob.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.06] });
 
   return (
@@ -92,28 +92,28 @@ export function Mascot({ mood = 'idle', size = 120, growth = 0, accessibilityLab
         {/* рот */}
         <Mouth mood={mood} />
         {/* щёчки */}
-        <Circle cx={30} cy={86} r={4} fill="#FFB3A7" opacity={mood === 'sleepy' ? 0.3 : 0.8} />
-        <Circle cx={62} cy={86} r={4} fill="#FFB3A7" opacity={mood === 'sleepy' ? 0.3 : 0.8} />
+        <Circle cx={30} cy={86} r={4} fill="#E9A48A" opacity={mood === 'sleepy' ? 0.3 : 0.8} />
+        <Circle cx={62} cy={86} r={4} fill="#E9A48A" opacity={mood === 'sleepy' ? 0.3 : 0.8} />
         {/* эффекты */}
         {mood === 'happy' ? (
-          <G fill="#FFC93C" stroke={INK} strokeWidth={1.5}>
+          <G fill="#E3AE45" stroke={INK} strokeWidth={1.5}>
             <Path d="M18 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" />
             <Path d="M96 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" />
           </G>
         ) : null}
         {mood === 'curious' ? (
-          <SvgText x={92} y={30} fontSize={24} fontWeight="900" fill="#0B717A">
+          <SvgText x={92} y={30} fontSize={24} fontWeight="900" fill="#2E5E6E">
             ?
           </SvgText>
         ) : null}
         {mood === 'sleepy' ? (
-          <SvgText x={90} y={28} fontSize={16} fontWeight="900" fill="#5E8692">
+          <SvgText x={90} y={28} fontSize={16} fontWeight="900" fill="#5E5246">
             z z
           </SvgText>
         ) : null}
         {mood === 'warning' ? (
           <G>
-            <Path d="M98 18 l10 18 h-20 z" fill="#FFC93C" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+            <Path d="M98 18 l10 18 h-20 z" fill="#E3AE45" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
             <Path d="M98 25 v5" stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
             <Circle cx={98} cy={33} r={1.4} fill={INK} />
           </G>

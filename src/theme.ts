@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, useColorScheme, type TextStyle } from 'react-native';
 import { fontFamily, motion, rarity, rarityText, semantic, typeScale, type Semantic } from './tokens';
 
-export { alpha, radius, shade, spacing, touch } from './tokens';
+export { alpha, cutCorners, ink, radius, shade, spacing, touch } from './tokens';
 
 export type Palette = Semantic;
 

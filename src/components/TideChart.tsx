@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Platform, View } from 'react-native';
-import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, Line, Path, Pattern, Rect, Text as SvgText } from 'react-native-svg';
 import { useI18n } from '../i18n/useI18n';
 import type { DaylightSpan, SeaLevelPoint, TideExtreme, WalkWindow } from '../lib/tides';
 import { useTheme } from '../theme';
@@ -65,12 +65,13 @@ export function TideChart({ points, extremes, windows, daylight, from, to, now, 
     <View accessible accessibilityLabel={t('tides.chart.a11y')}>
       <Svg width={width} height={height}>
         <Defs>
-          <LinearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={c.water} stopOpacity="0.9" />
-            <Stop offset="1" stopColor={c.waterDeep} stopOpacity="0.9" />
-          </LinearGradient>
+          {/* Вода — штриховкой, как на гравюре в старом атласе, а не градиентом. */}
+          <Pattern id="water" patternUnits="userSpaceOnUse" width={7} height={7} patternTransform="rotate(45)">
+            <Rect width={7} height={7} fill={c.water} />
+            <Line x1={0} y1={0} x2={0} y2={7} stroke={c.waterDeep} strokeWidth={1.6} strokeOpacity={0.45} />
+          </Pattern>
           <ClipPath id="plot">
-            <Rect x={pad.l} y={pad.t - 4} width={W} height={H + 4} rx={12} />
+            <Rect x={pad.l} y={pad.t - 4} width={W} height={H + 4} rx={4} />
           </ClipPath>
         </Defs>
         <G clipPath="url(#plot)">
@@ -86,13 +87,14 @@ export function TideChart({ points, extremes, windows, daylight, from, to, now, 
             ),
           )}
           <Path d={area} fill="url(#water)" />
-          <Path d={path} stroke={c.waterDeep} strokeWidth={2.5} fill="none" />
+          <Path d={path} stroke={c.ink} strokeWidth={2.2} fill="none" strokeLinejoin="round" />
         </G>
+        <Rect x={pad.l} y={pad.t - 4} width={W} height={H + 4} rx={4} fill="none" stroke={c.ink} strokeWidth={1.5} />
         {extremes
           .filter((e) => e.t >= from && e.t <= to)
           .map((e) => (
             <G key={e.t}>
-              <Circle cx={x(e.t)} cy={y(e.h)} r={4} fill={c.card} stroke={c.waterDeep} strokeWidth={2} />
+              <Circle cx={x(e.t)} cy={y(e.h)} r={4} fill={c.card} stroke={c.ink} strokeWidth={2} />
               <SvgText
                 x={labelX(e.t)}
                 y={e.kind === 'high' ? y(e.h) - 10 : pad.t + H + 16}
@@ -108,7 +110,7 @@ export function TideChart({ points, extremes, windows, daylight, from, to, now, 
           ))}
         {now >= from && now <= to && (
           <>
-            <Line x1={x(now)} x2={x(now)} y1={pad.t - 4} y2={pad.t + H} stroke={c.red} strokeWidth={2} />
+            <Line x1={x(now)} x2={x(now)} y1={pad.t - 4} y2={pad.t + H} stroke={c.red} strokeWidth={2} strokeDasharray="4 3" />
             <Circle cx={x(now)} cy={pad.t - 4} r={5} fill={c.red} />
           </>
         )}

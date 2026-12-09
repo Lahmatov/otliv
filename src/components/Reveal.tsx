@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useI18n } from '../i18n/useI18n';
-import { alpha, radius, rarityColors, spacing, useReducedMotion, useTheme, type Rarity } from '../theme';
+import { radius, rarityColors, spacing, useReducedMotion, useTheme, type Rarity } from '../theme';
 import { playReveal } from '../lib/sound';
 import { Mascot } from './Mascot';
 import { Txt } from './ui';
@@ -91,7 +91,7 @@ export function CardReveal({ rarity, children }: { rarity: Rarity; children: Rea
           style={[
             StyleSheet.absoluteFill,
             styles.back,
-            { backgroundColor: c.tint, borderColor: alpha('#FFFFFF', 0.6), backfaceVisibility: 'hidden', transform: [{ perspective: 1000 }, { rotateY: backRotate }] },
+            { backgroundColor: c.tint, borderColor: c.ink, borderRightWidth: 6, borderBottomWidth: 6, backfaceVisibility: 'hidden', transform: [{ perspective: 1000 }, { rotateY: backRotate }] },
           ]}
         >
           <Mascot mood="curious" size={140} />
@@ -105,5 +105,5 @@ export function CardReveal({ rarity, children }: { rarity: Rarity; children: Rea
 }
 
 const styles = StyleSheet.create({
-  back: { borderRadius: radius.xl, borderWidth: 6, alignItems: 'center', justifyContent: 'center', padding: spacing.l },
+  back: { borderRadius: radius.l, borderWidth: 2, alignItems: 'center', justifyContent: 'center', padding: spacing.l },
 });
