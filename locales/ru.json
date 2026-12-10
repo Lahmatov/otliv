@@ -1,0 +1,6 @@
+{
+  "CFBundleDisplayName": "Отлив",
+  "NSCameraUsageDescription": "Камера нужна, чтобы фотографировать морских жителей для альбома.",
+  "NSPhotoLibraryUsageDescription": "Доступ к фото нужен, чтобы добавить находку из галереи.",
+  "NSLocationWhenInUseUsageDescription": "Геопозиция нужна, чтобы найти ближайший пляж и отметить, где сделана находка."
+}

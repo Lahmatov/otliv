@@ -1,0 +1,647 @@
+{
+  "$description": "Otliv design tokens — generated from src/tokens.ts, do not edit by hand",
+  "primitive": {
+    "color": {
+      "paper": {
+        "50": {
+          "$type": "color",
+          "$value": "#FBF6EA"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#F3EAD7"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#EADFC6"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#DCCDAE"
+        }
+      },
+      "ink": {
+        "300": {
+          "$type": "color",
+          "$value": "#8A7B69"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#5E5246"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#3D332A"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#2A211B"
+        }
+      },
+      "night": {
+        "100": {
+          "$type": "color",
+          "$value": "#F1E6D2"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#C9B99F"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#9C8B74"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#352D25"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#2A241E"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#1E1A16"
+        }
+      },
+      "sea": {
+        "200": {
+          "$type": "color",
+          "$value": "#B9D3D2"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#8CC5C9"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#4F8A93"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#2E5E6E"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#24302B"
+        }
+      },
+      "clay": {
+        "300": {
+          "$type": "color",
+          "$value": "#EE9270"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#E07A55"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#A8492B"
+        }
+      },
+      "ochre": {
+        "300": {
+          "$type": "color",
+          "$value": "#E8BE62"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#E3AE45"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#9A6B12"
+        }
+      },
+      "moss": {
+        "300": {
+          "$type": "color",
+          "$value": "#9BC48C"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#4E7A4A"
+        }
+      },
+      "rust": {
+        "300": {
+          "$type": "color",
+          "$value": "#E9A46B"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#A9581F"
+        }
+      },
+      "plum": {
+        "300": {
+          "$type": "color",
+          "$value": "#C3A6DD"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#6B4E8A"
+        }
+      },
+      "brick": {
+        "300": {
+          "$type": "color",
+          "$value": "#F08C7A"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#AE3829"
+        }
+      },
+      "white": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      }
+    }
+  },
+  "semantic": {
+    "light": {
+      "bg": {
+        "$type": "color",
+        "$value": "#F3EAD7"
+      },
+      "card": {
+        "$type": "color",
+        "$value": "#FBF6EA"
+      },
+      "cardInset": {
+        "$type": "color",
+        "$value": "#EADFC6"
+      },
+      "label": {
+        "$type": "color",
+        "$value": "#2A211B"
+      },
+      "secondaryLabel": {
+        "$type": "color",
+        "$value": "#5E5246"
+      },
+      "tertiaryLabel": {
+        "$type": "color",
+        "$value": "#8A7B69"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#2A211B"
+      },
+      "tape": {
+        "$type": "color",
+        "$value": "rgba(227,174,69,0.55)"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "rgba(42,33,27,0.18)"
+      },
+      "fill": {
+        "$type": "color",
+        "$value": "rgba(42,33,27,0.07)"
+      },
+      "tint": {
+        "$type": "color",
+        "$value": "#2E5E6E"
+      },
+      "onTint": {
+        "$type": "color",
+        "$value": "#FBF6EA"
+      },
+      "tintSoft": {
+        "$type": "color",
+        "$value": "rgba(46,94,110,0.13)"
+      },
+      "coral": {
+        "$type": "color",
+        "$value": "#E07A55"
+      },
+      "sun": {
+        "$type": "color",
+        "$value": "#E3AE45"
+      },
+      "sand": {
+        "$type": "color",
+        "$value": "#DCCDAE"
+      },
+      "red": {
+        "$type": "color",
+        "$value": "#AE3829"
+      },
+      "green": {
+        "$type": "color",
+        "$value": "#4E7A4A"
+      },
+      "yellow": {
+        "$type": "color",
+        "$value": "#E3AE45"
+      },
+      "orange": {
+        "$type": "color",
+        "$value": "#A9581F"
+      },
+      "purple": {
+        "$type": "color",
+        "$value": "#6B4E8A"
+      },
+      "teal": {
+        "$type": "color",
+        "$value": "#2E5E6E"
+      },
+      "water": {
+        "$type": "color",
+        "$value": "#B9D3D2"
+      },
+      "waterDeep": {
+        "$type": "color",
+        "$value": "#2E5E6E"
+      },
+      "day": {
+        "$type": "color",
+        "$value": "rgba(227,174,69,0.20)"
+      },
+      "night": {
+        "$type": "color",
+        "$value": "rgba(42,33,27,0.07)"
+      },
+      "walk": {
+        "$type": "color",
+        "$value": "rgba(78,122,74,0.24)"
+      },
+      "heroTide": {
+        "$type": "color",
+        "$value": "#DCE6DC"
+      },
+      "heroAlbum": {
+        "$type": "color",
+        "$value": "#EEDCC8"
+      },
+      "stage": {
+        "$type": "color",
+        "$value": "#FBF6EA"
+      }
+    },
+    "dark": {
+      "bg": {
+        "$type": "color",
+        "$value": "#1E1A16"
+      },
+      "card": {
+        "$type": "color",
+        "$value": "#2A241E"
+      },
+      "cardInset": {
+        "$type": "color",
+        "$value": "#352D25"
+      },
+      "label": {
+        "$type": "color",
+        "$value": "#F1E6D2"
+      },
+      "secondaryLabel": {
+        "$type": "color",
+        "$value": "#C9B99F"
+      },
+      "tertiaryLabel": {
+        "$type": "color",
+        "$value": "#9C8B74"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#6E5E4C"
+      },
+      "tape": {
+        "$type": "color",
+        "$value": "rgba(232,190,98,0.32)"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "rgba(241,230,210,0.14)"
+      },
+      "fill": {
+        "$type": "color",
+        "$value": "rgba(241,230,210,0.08)"
+      },
+      "tint": {
+        "$type": "color",
+        "$value": "#8CC5C9"
+      },
+      "onTint": {
+        "$type": "color",
+        "$value": "#1E1A16"
+      },
+      "tintSoft": {
+        "$type": "color",
+        "$value": "rgba(140,197,201,0.16)"
+      },
+      "coral": {
+        "$type": "color",
+        "$value": "#EE9270"
+      },
+      "sun": {
+        "$type": "color",
+        "$value": "#E8BE62"
+      },
+      "sand": {
+        "$type": "color",
+        "$value": "#352D25"
+      },
+      "red": {
+        "$type": "color",
+        "$value": "#F08C7A"
+      },
+      "green": {
+        "$type": "color",
+        "$value": "#9BC48C"
+      },
+      "yellow": {
+        "$type": "color",
+        "$value": "#E8BE62"
+      },
+      "orange": {
+        "$type": "color",
+        "$value": "#E9A46B"
+      },
+      "purple": {
+        "$type": "color",
+        "$value": "#C3A6DD"
+      },
+      "teal": {
+        "$type": "color",
+        "$value": "#8CC5C9"
+      },
+      "water": {
+        "$type": "color",
+        "$value": "#3E6B72"
+      },
+      "waterDeep": {
+        "$type": "color",
+        "$value": "#8CC5C9"
+      },
+      "day": {
+        "$type": "color",
+        "$value": "rgba(232,190,98,0.10)"
+      },
+      "night": {
+        "$type": "color",
+        "$value": "rgba(0,0,0,0.25)"
+      },
+      "walk": {
+        "$type": "color",
+        "$value": "rgba(155,196,140,0.20)"
+      },
+      "heroTide": {
+        "$type": "color",
+        "$value": "#24302B"
+      },
+      "heroAlbum": {
+        "$type": "color",
+        "$value": "#33281F"
+      },
+      "stage": {
+        "$type": "color",
+        "$value": "#DCCDAE"
+      }
+    }
+  },
+  "rarity": {
+    "1": {
+      "$type": "color",
+      "$value": "#9A8F80"
+    },
+    "2": {
+      "$type": "color",
+      "$value": "#5E8C55"
+    },
+    "3": {
+      "$type": "color",
+      "$value": "#3D6E9E"
+    },
+    "4": {
+      "$type": "color",
+      "$value": "#7D5A9C"
+    },
+    "5": {
+      "$type": "color",
+      "$value": "#C98A1E"
+    }
+  },
+  "spacing": {
+    "xs": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "s": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "m": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "l": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "xxl": {
+      "$type": "dimension",
+      "$value": "32px"
+    }
+  },
+  "radius": {
+    "s": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "m": {
+      "$type": "dimension",
+      "$value": "10px"
+    },
+    "l": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "18px"
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": "999px"
+    }
+  },
+  "touch": {
+    "min": {
+      "$type": "dimension",
+      "$value": "48px"
+    },
+    "primary": {
+      "$type": "dimension",
+      "$value": "62px"
+    }
+  },
+  "typography": {
+    "hero": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Alegreya_900Black",
+        "fontSize": "58px",
+        "lineHeight": "62px"
+      }
+    },
+    "largeTitle": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Alegreya_900Black",
+        "fontSize": "36px",
+        "lineHeight": "42px"
+      }
+    },
+    "title1": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Alegreya_900Black",
+        "fontSize": "31px",
+        "lineHeight": "37px"
+      }
+    },
+    "title2": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Alegreya_800ExtraBold",
+        "fontSize": "25px",
+        "lineHeight": "31px"
+      }
+    },
+    "title3": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Alegreya_800ExtraBold",
+        "fontSize": "21px",
+        "lineHeight": "27px"
+      }
+    },
+    "hand": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Caveat_700Bold",
+        "fontSize": "22px",
+        "lineHeight": "26px"
+      }
+    },
+    "headline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Nunito_800ExtraBold",
+        "fontSize": "18px",
+        "lineHeight": "24px"
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Nunito_600SemiBold",
+        "fontSize": "18px",
+        "lineHeight": "25px"
+      }
+    },
+    "callout": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Nunito_600SemiBold",
+        "fontSize": "17px",
+        "lineHeight": "23px"
+      }
+    },
+    "subheadline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Nunito_600SemiBold",
+        "fontSize": "15px",
+        "lineHeight": "21px"
+      }
+    },
+    "footnote": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Nunito_600SemiBold",
+        "fontSize": "15px",
+        "lineHeight": "20px"
+      }
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Nunito_700Bold",
+        "fontSize": "13px",
+        "lineHeight": "17px"
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Nunito_800ExtraBold",
+        "fontSize": "15px",
+        "lineHeight": "20px"
+      }
+    }
+  },
+  "fontFamily": {
+    "semibold": {
+      "$type": "fontFamily",
+      "$value": "Nunito_600SemiBold"
+    },
+    "bold": {
+      "$type": "fontFamily",
+      "$value": "Nunito_700Bold"
+    },
+    "extrabold": {
+      "$type": "fontFamily",
+      "$value": "Nunito_800ExtraBold"
+    },
+    "black": {
+      "$type": "fontFamily",
+      "$value": "Nunito_900Black"
+    },
+    "serif": {
+      "$type": "fontFamily",
+      "$value": "Alegreya_800ExtraBold"
+    },
+    "serifBlack": {
+      "$type": "fontFamily",
+      "$value": "Alegreya_900Black"
+    },
+    "hand": {
+      "$type": "fontFamily",
+      "$value": "Caveat_700Bold"
+    }
+  },
+  "motion": {
+    "spring": {
+      "$type": "other",
+      "$value": {
+        "damping": 15,
+        "stiffness": 200,
+        "mass": 1
+      }
+    },
+    "press": {
+      "$type": "duration",
+      "$value": "90ms"
+    },
+    "screen": {
+      "$type": "duration",
+      "$value": "300ms"
+    },
+    "revealFlip": {
+      "$type": "duration",
+      "$value": "500ms"
+    }
+  }
+}

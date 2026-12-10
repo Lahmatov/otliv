@@ -1,0 +1,8 @@
+{
+  "name": "otliv-vision",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Expo module: on-device subject cut-out (die-cut sticker) for Otliv.",
+  "main": "index.ts",
+  "license": "UNLICENSED"
+}
